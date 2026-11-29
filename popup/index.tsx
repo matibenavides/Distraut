@@ -2,7 +2,11 @@ import { ConfigProvider, Switch, Tabs } from "antd"
 import { useEffect, useRef, useState } from "react"
 
 import { MAX_COLLECTION_NAME_LENGTH, orderedCollections } from "../lib/filters"
-import { getSessionTiming, isConcentrating } from "../lib/session"
+import {
+  getSessionTiming,
+  isConcentrating,
+  sessionPhaseLabels
+} from "../lib/session"
 import {
   addCollection,
   getStoredState,
@@ -440,6 +444,14 @@ function IndexPopup() {
     <ConfigProvider theme={popupTheme}>
       <main
         className={`popup ${tab === "filters" && inCollection ? "popup-collection" : ""}`}>
+        {tab !== "session" && timing && (
+          <div className="session-summary" data-phase={timing.phase}>
+            <span role="status">{sessionPhaseLabels[timing.phase]}</span>
+            <time role="timer" aria-label="Tiempo restante">
+              {new Date(timing.remaining).toISOString().slice(11, 19)}
+            </time>
+          </div>
+        )}
         <Tabs
           activeKey={tab}
           onChange={setTab}

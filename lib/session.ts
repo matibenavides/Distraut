@@ -2,6 +2,13 @@ import type { StoredState } from "../types/filter"
 
 const minute = 60000
 
+export const sessionPhaseLabels = {
+  focus: "Concentración",
+  break: "Descanso",
+  paused: "En pausa",
+  finished: "Sesión finalizada"
+}
+
 export function isConcentrating(
   session: StoredState["session"],
   now = Date.now()
@@ -21,11 +28,19 @@ export function getSessionTiming(
   const finished = clock >= session.endsAt
   const cycleElapsed = elapsed % (35 * minute)
   const resting = !!session.breaks && cycleElapsed >= 30 * minute && !finished
+  const phase: keyof typeof sessionPhaseLabels = finished
+    ? "finished"
+    : session.pausedAt !== undefined
+      ? "paused"
+      : resting
+        ? "break"
+        : "focus"
   const phaseLength = resting ? 35 * minute : 30 * minute
   const nextBoundary = session.breaks
     ? Math.min(session.endsAt, clock + phaseLength - cycleElapsed)
     : session.endsAt
   return {
+    phase,
     paused: session.pausedAt !== undefined,
     finished,
     resting,

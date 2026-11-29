@@ -1,7 +1,7 @@
 import { Button, Checkbox, InputNumber, Statistic } from "antd"
 import { useState } from "react"
 
-import { getSessionTiming } from "../../../lib/session"
+import { getSessionTiming, sessionPhaseLabels } from "../../../lib/session"
 import {
   endStudySession,
   setStudySessionPaused,
@@ -25,19 +25,11 @@ export function StudySession({
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
   const breakCount = minutes && breaks ? Math.floor((minutes - 1) / 30) : 0
-  const label = timing?.paused
-    ? "En pausa"
-    : timing?.finished
-      ? "Finalizada"
-      : timing?.resting
-        ? "Descanso"
-        : active
-          ? "Concentración"
-          : "Prepara tu sesión"
+  const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
   return (
     <section
       className="session-panel"
-      data-phase={timing?.resting ? "break" : "focus"}
+      data-phase={timing?.phase}
       aria-labelledby="session-title">
       <div className="row">
         <h2 id="session-title">Sesión de estudio</h2>
@@ -64,7 +56,9 @@ export function StudySession({
             ) : (
               <Statistic
                 className="session-clock"
-                title={timing.paused ? "Tiempo detenido" : "Sesión terminada"}
+                title={
+                  timing.paused ? "Tiempo restante en pausa" : "Tiempo restante"
+                }
                 value={timing.remaining}
                 formatter={() =>
                   new Date(timing.remaining).toISOString().slice(11, 19)
@@ -113,8 +107,8 @@ export function StudySession({
           <label htmlFor="session-minutes">Minutos de concentración</label>
           <div className="duration-picker">
             <Button
-            style={{ paddingBottom: "4px", fontWeight: "bold" }}
-              aria-label="Restar 5 minutos" 
+              style={{ paddingBottom: "4px", fontWeight: "bold" }}
+              aria-label="Restar 5 minutos"
               disabled={minutes === null || minutes <= 5}
               onClick={() => setMinutes(Math.max(5, (minutes ?? 30) - 5))}>
               −

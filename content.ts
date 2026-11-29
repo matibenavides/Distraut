@@ -3,6 +3,7 @@ import type { PlasmoCSConfig } from "plasmo"
 import { SCAN_YOUTUBE_FEED, scanYouTubeFeed } from "./lib/feed-suggestions"
 import { observePlayback } from "./lib/playback"
 import { getSessionTiming } from "./lib/session"
+import { createSessionNotice } from "./lib/session-notice"
 import { createStatisticsRecorder } from "./lib/statistics"
 import { getStoredState, subscribeToStoredState } from "./lib/storage"
 import { applyVideoFilters, observeVideoChanges } from "./lib/youtube-dom"
@@ -31,6 +32,7 @@ observePlayback(document, async (start, end) => {
 let stateChanged = false
 let currentState: StoredState | undefined
 let expiryTimer: ReturnType<typeof setTimeout> | undefined
+const updateSessionNotice = createSessionNotice(document)
 const recordHidden = createStatisticsRecorder(async (videos, shorts) => {
   const result = await chrome.runtime.sendMessage({
     type: "record-hidden",
@@ -52,7 +54,9 @@ function receiveState(state: StoredState): void {
   currentState = state
   clearTimeout(expiryTimer)
   applyFilters(state)
-  const timing = getSessionTiming(state.session)
+  const now = Date.now()
+  const timing = getSessionTiming(state.session, now)
+  updateSessionNotice(state.session, timing, now)
   if (timing && !timing.finished && !timing.paused) {
     expiryTimer = setTimeout(
       () => {
@@ -73,6 +77,7 @@ observeVideoChanges(document, () => {
 
 function reportError(error: Error): void {
   currentState = undefined
+  updateSessionNotice(undefined, undefined, Date.now())
   clearTimeout(expiryTimer)
   console.error("Distraut: no se pudieron leer los filtros.", error)
   document

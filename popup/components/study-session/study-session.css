@@ -30,8 +30,39 @@
   justify-content: flex-start;
   gap: 12px;
 }
-.session-panel[data-phase="break"] {
+.session-panel[data-phase] .session-label {
+  color: #352946;
+  background: #ffffffb8;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.session-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #eee6f7;
+}
+.session-panel[data-phase="break"],
+.session-summary[data-phase="break"] {
   background: #def1e6;
+}
+.session-panel[data-phase="break"] .session-clock .ant-statistic-content {
+  color: #225138;
+  font-weight: 700;
+}
+.session-panel[data-phase="paused"],
+.session-summary[data-phase="paused"] {
+  background: #faf0da;
+}
+.session-panel[data-phase="finished"],
+.session-summary[data-phase="finished"] {
+  background: #e6ecf5;
 }
 .session-clock .ant-statistic-content {
   font-size: 40px;
