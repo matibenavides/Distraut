@@ -4,6 +4,7 @@ import { useState } from "react"
 import { getSessionTiming, sessionPhaseLabels } from "../../../lib/session"
 import {
   endStudySession,
+  setSessionSounds,
   setStudySessionPaused,
   startStudySession,
   useUntimedFiltering
@@ -159,6 +160,14 @@ export function StudySession({
           Activar filtros sin temporizador
         </button>
       )}
+      <Checkbox
+        checked={state.sessionSounds ?? true}
+        onChange={(event) => {
+          const enabled = event.target.checked
+          void save(() => setSessionSounds(enabled))
+        }}>
+        Avisos sonoros de descanso y fin de sesión
+      </Checkbox>
       {!active && <small>Al finalizar la sesión se detiene el filtrado.</small>}
     </section>
   )

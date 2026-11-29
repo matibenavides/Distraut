@@ -29,6 +29,7 @@ import {
   setCollectionEnabled,
   setFilterEnabled,
   setFilteringEnabled,
+  setSessionSounds,
   setShortsHidden,
   setStudySessionPaused,
   setSuggestedHidden,
@@ -483,6 +484,16 @@ test("consolida tiempo al pausar, reanudar y terminar sin contar la pausa", asyn
   } finally {
     Date.now = realNow
   }
+})
+
+test("el silencio persiste entre sesiones y valida la preferencia guardada", async () => {
+  assert.equal((await getStoredState()).sessionSounds, undefined)
+  await setSessionSounds(false)
+  await startStudySession(5)
+  await endStudySession()
+  assert.equal((await getStoredState()).sessionSounds, false)
+  values.distrautState = { ...(await getStoredState()), sessionSounds: "false" }
+  await assert.rejects(setSessionSounds(true), /formato no compatible/)
 })
 
 test("Shorts persiste independiente de los filtros y de la sesión", async () => {

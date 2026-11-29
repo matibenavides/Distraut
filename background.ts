@@ -1,8 +1,11 @@
+import { observeSessionAlarms } from "./lib/session-alarm"
 import {
   initializeHiddenCounts,
   recordHiddenCounts,
   recordPlayback
 } from "./lib/storage"
+
+observeSessionAlarms()
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install" || reason === "update") {
