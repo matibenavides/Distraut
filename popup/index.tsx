@@ -294,9 +294,9 @@ function IndexPopup() {
               onChange={(hidden) => save(() => setShortsHidden(hidden))}
             />
           </div>
-          <small id="shorts-help">
+          {/* <small id="shorts-help">
             Independiente de los filtros y de la sesión de estudio.
-          </small>
+          </small> */}
           <div className="filter-control row">
             <label htmlFor="hide-suggested">Ocultar videos sugeridos</label>
             <Switch
@@ -310,7 +310,7 @@ function IndexPopup() {
           <small id="suggested-help">
             {suggestedBySession
               ? "Activo por la sesión. Al pausar o finalizar se recupera tu selección independiente."
-              : "Oculta el panel junto al reproductor. También se activa durante la concentración."}
+              : "Oculta el panel junto al reproductor."}
           </small>
         </fieldset>
       )}
