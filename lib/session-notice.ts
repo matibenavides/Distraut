@@ -29,7 +29,7 @@ export function createSessionNotice(document: Document) {
 
   function show(phase: SessionTransition) {
     if (document.visibilityState !== "visible") return false
-    if (phase === "break") {
+    if (phase === "break" || phase === "finished") {
       const players = document.querySelectorAll<HTMLVideoElement>(
         "ytd-reel-video-renderer[is-active] video, #movie_player video.html5-main-video"
       )

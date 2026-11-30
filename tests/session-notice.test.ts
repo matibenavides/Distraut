@@ -4,7 +4,7 @@ import { parseHTML } from "linkedom"
 
 import { createSessionNotice } from "../lib/session-notice"
 
-test("la pestaña visible muestra cada aviso y solo el descanso pausa el reproductor", () => {
+test("el descanso y el vencimiento pausan el video visible y volver a concentración conserva la reproducción", () => {
   const { document } = parseHTML(
     '<html><body><video></video><div id="movie_player"><video class="html5-main-video"></video></div></body></html>'
   )
@@ -37,12 +37,15 @@ test("la pestaña visible muestra cada aviso y solo el descanso pausa el reprodu
     paused = false
     assert.equal(notice.show("focus"), true)
     assert.match(message()!, /concentración/)
+    assert.equal(pauses, 1)
     assert.equal(notice.show("finished"), true)
     assert.match(message()!, /finalizada/)
-    assert.equal(pauses, 1)
+    assert.equal(paused, true)
+    assert.equal(pauses, 2)
+    paused = false
     Object.defineProperty(document, "fullscreenElement", { value: player })
     assert.equal(notice.show("break"), false)
-    assert.equal(pauses, 2)
+    assert.equal(pauses, 3)
   } finally {
     notice.clear()
   }
