@@ -5,19 +5,6 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
-.status {
-  background: #ede5f5;
-  border-radius: 20px;
-  padding: 5px 10px;
-}
-.status[data-on="true"] {
-  background: #d8efe3;
-  color: #265b43;
-}
-.status {
-  font-size: 12px;
-  font-weight: 600;
-}
 .collection-name {
   flex: 1;
   min-width: 0;

@@ -237,28 +237,9 @@ function IndexPopup() {
   )
   const sessionPanel = (
     <>
-      <div className="row">
-        <h1 ref={sessionHeading} tabIndex={-1}>
-          Distraut
-        </h1>
-        {state && (
-          <span
-            className="status"
-            data-on={
-              state.enabled && !expired && !timing?.paused && !timing?.resting
-            }>
-            {timing?.paused
-              ? "Sesión en pausa"
-              : timing?.resting
-                ? "Descanso"
-                : expired
-                  ? "Sesión finalizada"
-                  : state.enabled
-                    ? "Filtrado activo"
-                    : "Filtrado en pausa"}
-          </span>
-        )}
-      </div>
+      <h1 ref={sessionHeading} tabIndex={-1}>
+        Distraut
+      </h1>
       {feedback}
       {state && (
         <fieldset disabled={busy} aria-busy={busy}>
