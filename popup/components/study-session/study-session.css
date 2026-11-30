@@ -76,7 +76,7 @@
 .session-actions {
   justify-content: flex-start;
 }
-.session-help {
+.session-panel form .ant-btn-block {
   margin-top: 12px;
 }
 .duration-picker {
@@ -99,8 +99,4 @@
   width: 40px;
   height: 40px;
   font-size: 22px;
-}
-.duration-summary {
-  font-size: 12px;
-  margin: 10px 0 14px;
 }
