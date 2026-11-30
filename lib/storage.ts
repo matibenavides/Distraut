@@ -11,6 +11,7 @@ import {
   MAX_COLLECTION_NAME_LENGTH,
   normalizeFilterValue
 } from "./filters"
+import { minimumBreakSession } from "./session"
 import {
   addPlaybackInterval,
   localDay,
@@ -108,6 +109,10 @@ function parseStoredState(stored: unknown): StoredState {
           session.accountedThrough < session.startedAt ||
           session.accountedThrough > session.endsAt)) ||
       session.endsAt <= session.startedAt ||
+      (session.schedule !== undefined && session.schedule !== "distributed") ||
+      (session.schedule === "distributed" &&
+        (!Number.isInteger((session.endsAt - session.startedAt) / 60000) ||
+          session.endsAt - session.startedAt > 240 * 60000)) ||
       session.endsAt - session.startedAt >
         (session.breaks ? 275 : 240) * 60000 ||
       (session.breaks !== undefined && typeof session.breaks !== "boolean") ||
@@ -358,10 +363,9 @@ export function startStudySession(minutes: number, breaks = false) {
       enabled: true,
       session: {
         startedAt,
-        endsAt:
-          startedAt +
-          (minutes + (breaks ? Math.floor((minutes - 1) / 30) * 5 : 0)) * 60000,
-        breaks
+        endsAt: startedAt + minutes * 60000,
+        breaks: breaks && minutes >= minimumBreakSession,
+        schedule: "distributed"
       }
     }
   })

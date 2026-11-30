@@ -549,7 +549,7 @@ test("pausa y reanudación persisten sin consumir tiempo ni perder el descanso",
   await assert.rejects(setStudySessionPaused(true), /sesión en curso/)
   await startStudySession(60, true)
   const session = (await getStoredState()).session!
-  assert.equal(session.endsAt - session.startedAt, 65 * 60000)
+  assert.equal(session.endsAt - session.startedAt, 60 * 60000)
   const paused = (await setStudySessionPaused(true)).session!
   assert.equal(
     (await setStudySessionPaused(true)).session!.pausedAt,
@@ -574,6 +574,15 @@ test("pausa y reanudación persisten sin consumir tiempo ni perder el descanso",
     session: { ...session, pausedAt: session.endsAt }
   }
   await assert.rejects(getStoredState(), /sesión guardada/)
+})
+
+test("crear una sesión corta inhibe los descansos incluso si se solicitaron", async () => {
+  const short = (await startStudySession(29, true)).session!
+  assert.equal(short.breaks, false)
+  const threshold = (await startStudySession(30, true)).session!
+  assert.equal(threshold.breaks, true)
+  assert.equal(threshold.schedule, "distributed")
+  assert.equal(threshold.endsAt - threshold.startedAt, 30 * 60000)
 })
 
 test("el reloj persiste, vence y se puede finalizar sin borrar filtros", async () => {

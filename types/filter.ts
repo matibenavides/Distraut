@@ -29,6 +29,7 @@ export interface StoredState {
     endsAt: number
     pausedAt?: number
     breaks?: boolean
+    schedule?: "distributed"
     accountedThrough?: number
   }
 }

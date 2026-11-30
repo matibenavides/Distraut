@@ -1,7 +1,13 @@
 import { Button, Checkbox, InputNumber, Statistic } from "antd"
 import { useState } from "react"
 
-import { getSessionTiming, sessionPhaseLabels } from "../../../lib/session"
+import {
+  breakMinutes,
+  focusPeriods,
+  getSessionTiming,
+  minimumBreakSession,
+  sessionPhaseLabels
+} from "../../../lib/session"
 import {
   endStudySession,
   setSessionSounds,
@@ -25,7 +31,13 @@ export function StudySession({
   const [breaks, setBreaks] = useState(true)
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
-  const breakCount = minutes && breaks ? Math.floor((minutes - 1) / 30) : 0
+  const validMinutes =
+    minutes !== null &&
+    Number.isInteger(minutes) &&
+    minutes >= 5 &&
+    minutes <= 240
+  const allowBreaks = validMinutes && minutes >= minimumBreakSession
+  const periods = validMinutes ? focusPeriods(minutes, breaks) : []
   const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
   return (
     <section
@@ -50,8 +62,8 @@ export function StudySession({
                 format="HH:mm:ss"
                 title={
                   timing.resting
-                    ? "Descanso restante"
-                    : "Concentración restante"
+                    ? `Descanso ${timing.period} de ${timing.periodCount - 1}`
+                    : `Período de concentración ${timing.period} de ${timing.periodCount}`
                 }
               />
             ) : (
@@ -93,11 +105,13 @@ export function StudySession({
                   ? "Tus filtros están activos durante la concentración."
                   : "Filtrado desactivado. El reloj sigue contando."}
           </small>
-          {state.session?.breaks && !timing.resting && (
-            <small>
-              Descanso de 5 min tras cada 30 min si queda concentración.
-            </small>
-          )}
+          <small>
+            {timing.resting
+              ? `A continuación: período de concentración ${timing.period + 1} de ${timing.periodCount}.`
+              : timing.period < timing.periodCount
+                ? `A continuación: descanso de ${breakMinutes} min.`
+                : "Al terminar este período finaliza la sesión."}
+          </small>
         </>
       ) : (
         <form
@@ -105,7 +119,7 @@ export function StudySession({
             e.preventDefault()
             save(() => startStudySession(minutes ?? 0, breaks))
           }}>
-          <label htmlFor="session-minutes">Minutos de concentración</label>
+          <label htmlFor="session-minutes">Duración total de la sesión</label>
           <div className="duration-picker">
             <Button
               style={{ paddingBottom: "4px", fontWeight: "bold" }}
@@ -126,7 +140,7 @@ export function StudySession({
                 setMinutes(value === null ? null : Number(value))
               }
               suffix="min"
-              aria-label="Minutos de concentración"
+              aria-label="Duración total de la sesión en minutos"
             />
             <Button
               style={{ paddingBottom: "4px", fontWeight: "bold" }}
@@ -137,20 +151,25 @@ export function StudySession({
             </Button>
           </div>
           <Checkbox
-            checked={breaks}
+            checked={allowBreaks && breaks}
+            disabled={!allowBreaks}
             onChange={(e) => setBreaks(e.target.checked)}>
-            Descansos de 5 min cada 30 min
+            Incluir descansos de {breakMinutes} min
           </Checkbox>
-          <p className="duration-summary">
-            {breakCount
-              ? `${minutes} min de concentración + ${breakCount * 5} min de descanso`
-              : "Concentración continua durante el tiempo elegido."}
+          <p className="duration-summary" role="status">
+            {periods.length > 1
+              ? `Concentración en bloques de ${periods.join(" / ")} min, con ${periods.length - 1} ${periods.length === 2 ? "descanso" : "descansos"} de ${breakMinutes} min.`
+              : validMinutes && !allowBreaks
+                ? `Concentración continua. Los descansos están disponibles desde ${minimumBreakSession} min.`
+                : validMinutes
+                  ? "Concentración continua durante toda la sesión."
+                  : "Elige entre 5 y 240 minutos."}
           </p>
           <Button
             block
             type="primary"
             htmlType="submit"
-            disabled={minutes === null || minutes < 5 || minutes > 240}>
+            disabled={!validMinutes}>
             Comenzar sesión
           </Button>
         </form>
