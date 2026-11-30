@@ -50,10 +50,10 @@ export function StudySession({
           {label}
         </span>
       </div>
-      {timing && (
+      {active ? (
         <>
           <div className="clock-row row">
-            {active && !timing.paused ? (
+            {!timing.paused ? (
               <Statistic.Timer
                 key={timing.nextBoundary}
                 className="session-clock"
@@ -69,9 +69,7 @@ export function StudySession({
             ) : (
               <Statistic
                 className="session-clock"
-                title={
-                  timing.paused ? "Tiempo restante en pausa" : "Tiempo restante"
-                }
+                title="Tiempo restante en pausa"
                 value={timing.remaining}
                 formatter={() =>
                   new Date(timing.remaining).toISOString().slice(11, 19)
@@ -84,10 +82,6 @@ export function StudySession({
             max={timing.duration}
             value={timing.elapsed}
           />
-        </>
-      )}
-      {active ? (
-        <>
           <div className="row session-actions">
             <Button
               type="primary"

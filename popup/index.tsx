@@ -444,7 +444,7 @@ function IndexPopup() {
     <ConfigProvider theme={popupTheme}>
       <main
         className={`popup ${tab === "filters" && inCollection ? "popup-collection" : ""}`}>
-        {tab !== "session" && timing && (
+        {tab !== "session" && timing && !expired && (
           <div className="session-summary" data-phase={timing.phase}>
             <span role="status">{sessionPhaseLabels[timing.phase]}</span>
             <time role="timer" aria-label="Tiempo restante">
