@@ -12,8 +12,7 @@ import {
   endStudySession,
   setSessionSounds,
   setStudySessionPaused,
-  startStudySession,
-  useUntimedFiltering
+  startStudySession
 } from "../../../lib/storage"
 import type { StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
@@ -167,11 +166,6 @@ export function StudySession({
             Comenzar sesión
           </Button>
         </form>
-      )}
-      {timing?.finished && (
-        <button onClick={() => save(useUntimedFiltering)}>
-          Activar filtros sin temporizador
-        </button>
       )}
       <Checkbox
         checked={state.sessionSounds ?? true}
