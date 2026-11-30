@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { shouldHideVideo } from "../lib/matching"
 import { focusPeriods, getSessionTiming } from "../lib/session"
-import { sessionSoundPlan } from "../lib/session-sound"
+import { sessionTransitionPlan } from "../lib/session-transition"
 import { settleStudyTime } from "../lib/statistics"
 import type { StoredState } from "../types/filter"
 
@@ -42,7 +42,7 @@ test("80 min comparten los límites de fase, alarmas y minutos de estudio", () =
     filters: [],
     session
   }
-  let pending = sessionSoundPlan(state, undefined, 0).next
+  let pending = sessionTransitionPlan(state, undefined, 0).next
   for (const [at, phase, period, boundary] of [
     [0, "focus", 1, 23],
     [23, "break", 1, 28],
@@ -57,8 +57,8 @@ test("80 min comparten los límites de fase, alarmas y minutos de estudio", () =
       [phase, period, 3, boundary * minute]
     )
     if (at) {
-      const plan = sessionSoundPlan(state, pending, at * minute)
-      assert.equal(plan.sound, phase)
+      const plan = sessionTransitionPlan(state, pending, at * minute)
+      assert.equal(plan.phase, phase)
       pending = plan.next
     }
   }

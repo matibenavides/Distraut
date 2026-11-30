@@ -5,6 +5,7 @@ function play(phase: string): Promise<void> {
       reject(new Error("No se encontró el aviso sonoro."))
       return
     }
+    if (phase === "focus") audio.volume = 0.45
     audio.onended = () => resolve()
     audio.onerror = () =>
       reject(new Error("No se pudo cargar el aviso sonoro."))

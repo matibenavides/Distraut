@@ -2,33 +2,49 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { parseHTML } from "linkedom"
 
-import { getSessionTiming } from "../lib/session"
 import { createSessionNotice } from "../lib/session-notice"
-import type { StoredState } from "../types/filter"
 
-test("los avisos siguen los límites observados en la pestaña visible", () => {
-  const { document } = parseHTML("<html><body></body></html>")
-  let visibility = "visible"
+test("la pestaña visible muestra cada aviso y solo el descanso pausa el reproductor", () => {
+  const { document } = parseHTML(
+    '<html><body><video></video><div id="movie_player"><video class="html5-main-video"></video></div></body></html>'
+  )
+  let visibility = "hidden"
+  let paused = false
+  let pauses = 0
   Object.defineProperty(document, "visibilityState", { get: () => visibility })
-  const update = createSessionNotice(document)
-  const minute = 60000
-  const session = { startedAt: 0, endsAt: 65 * minute, breaks: true }
-  function at(now: number, current: StoredState["session"] = session) {
-    update(current, getSessionTiming(current, now), now)
-    return document.querySelector('[role="status"]')?.textContent
+  const player = document.querySelector<HTMLVideoElement>(
+    "#movie_player video"
+  )!
+  Object.defineProperty(player, "paused", { get: () => paused })
+  Object.defineProperty(player, "getClientRects", {
+    value: () => [{ width: 640, height: 360 }]
+  })
+  player.pause = () => {
+    pauses++
+    paused = true
   }
-  assert.equal(at(29 * minute), "")
-  assert.match(at(30 * minute)!, /descanso/)
-  assert.equal(at(31 * minute, { ...session, pausedAt: 31 * minute }), "")
-  assert.equal(at(34 * minute), "")
-  assert.match(at(35 * minute)!, /Vuelves a concentración/)
-  visibility = "hidden"
-  assert.equal(at(64 * minute), "")
+  const notice = createSessionNotice(document)
+  assert.equal(notice.show("break"), false)
+  assert.equal(pauses, 0)
   visibility = "visible"
-  assert.equal(at(65 * minute), "")
-  const next = { ...session, startedAt: 70 * minute, endsAt: 75 * minute }
-  assert.equal(at(74 * minute, next), "")
-  assert.match(at(75 * minute, next)!, /finalizada/)
-  update(undefined, undefined, 76 * minute)
-  assert.equal(document.querySelector('[role="status"]')?.textContent, "")
+  try {
+    assert.equal(notice.show("break"), true)
+    const message = () => document.querySelector('[role="status"]')?.textContent
+    assert.match(message()!, /descanso/)
+    assert.equal(pauses, 1)
+    notice.show("break")
+    assert.equal(pauses, 1)
+    paused = false
+    assert.equal(notice.show("focus"), true)
+    assert.match(message()!, /concentración/)
+    assert.equal(notice.show("finished"), true)
+    assert.match(message()!, /finalizada/)
+    assert.equal(pauses, 1)
+    Object.defineProperty(document, "fullscreenElement", { value: player })
+    assert.equal(notice.show("break"), false)
+    assert.equal(pauses, 2)
+  } finally {
+    notice.clear()
+  }
+  assert.equal(document.querySelector('[role="status"]'), null)
 })

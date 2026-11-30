@@ -1,11 +1,45 @@
 import audioPage from "url:../audio/session.html"
 
-import { sessionSoundPlan, type SoundBoundary } from "./session-sound"
+import {
+  sessionTransitionPlan,
+  transitionMessages,
+  type SessionBoundary,
+  type SessionTransition
+} from "./session-transition"
 import { getStoredState, subscribeToStoredState } from "./storage"
 
 const alarmName = "distraut-session-sound"
 
-async function playSound(pending: SoundBoundary) {
+async function showNotice(phase: SessionTransition, boundary: SessionBoundary) {
+  const window = await chrome.windows
+    .getLastFocused({ populate: true })
+    .catch(() => undefined)
+  const tab = window?.focused && window.tabs?.find((item) => item.active)
+  if (tab && tab.id !== undefined) {
+    const reply = await chrome.tabs
+      .sendMessage(
+        tab.id,
+        {
+          type: "show-session-transition",
+          boundary
+        },
+        { frameId: 0 }
+      )
+      .catch(() => undefined)
+    if (reply?.shown) return
+  }
+  const state = await getStoredState()
+  if (sessionTransitionPlan(state, boundary).phase !== phase) return
+  await chrome.notifications.create("distraut-session", {
+    type: "basic",
+    iconUrl: chrome.runtime.getURL(chrome.runtime.getManifest().icons!["128"]),
+    title: "Distraut",
+    message: transitionMessages[phase],
+    silent: true
+  })
+}
+
+async function playSound(pending: SessionBoundary) {
   const documents = await chrome.runtime.getContexts({
     contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT]
   })
@@ -16,11 +50,12 @@ async function playSound(pending: SoundBoundary) {
       justification: "Reproducir los avisos de la sesión de estudio."
     })
   }
-  const { sound } = sessionSoundPlan(await getStoredState(), pending)
-  if (!sound) return
+  const state = await getStoredState()
+  const { phase } = sessionTransitionPlan(state, pending)
+  if (!phase || state.sessionSounds === false) return
   const result = await chrome.runtime.sendMessage({
     type: "play-session-sound",
-    phase: sound
+    phase
   })
   if (!result?.ok) throw new Error(result?.error || "El audio no respondió.")
 }
@@ -28,8 +63,8 @@ async function playSound(pending: SoundBoundary) {
 async function reconcile() {
   const state = await getStoredState()
   const stored = await chrome.storage.session.get(alarmName)
-  const pending: SoundBoundary | undefined = stored[alarmName]
-  const { next, sound } = sessionSoundPlan(state, pending)
+  const pending: SessionBoundary | undefined = stored[alarmName]
+  const { next, phase } = sessionTransitionPlan(state, pending)
   // This marker outlives the worker, but expires when Chrome restarts.
   if (next) {
     if (
@@ -45,7 +80,12 @@ async function reconcile() {
     if (pending) await chrome.storage.session.remove(alarmName)
     await chrome.alarms.clear(alarmName)
   }
-  if (sound && pending) await playSound(pending)
+  if (phase && pending) {
+    await Promise.all([
+      showNotice(phase, pending),
+      state.sessionSounds !== false && playSound(pending)
+    ])
+  }
 }
 
 export function observeSessionAlarms() {
@@ -54,7 +94,10 @@ export function observeSessionAlarms() {
     queued = queued
       .then(reconcile)
       .catch((error) =>
-        console.error("Distraut: no se pudo preparar el aviso sonoro.", error)
+        console.error(
+          "Distraut: no se pudo entregar el aviso de sesión.",
+          error
+        )
       )
   }
   chrome.alarms.onAlarm.addListener((alarm) => {
