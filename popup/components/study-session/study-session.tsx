@@ -1,4 +1,4 @@
-import { Button, Checkbox, InputNumber, Statistic } from "antd"
+import { Button, Checkbox, Statistic } from "antd"
 import { useState } from "react"
 
 import {
@@ -15,6 +15,7 @@ import {
 } from "../../../lib/storage"
 import type { StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
+import { DurationPicker } from "./duration-picker"
 
 export function StudySession({
   state,
@@ -95,39 +96,11 @@ export function StudySession({
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            save(() => startStudySession(minutes ?? 0, breaks))
+            if (!validMinutes) return
+            save(() => startStudySession(minutes, breaks))
           }}>
           <label htmlFor="session-minutes">Duración total de la sesión</label>
-          <div className="duration-picker">
-            <Button
-              style={{ paddingBottom: "4px", fontWeight: "bold" }}
-              aria-label="Restar 5 minutos"
-              disabled={minutes === null || minutes <= 5}
-              onClick={() => setMinutes(Math.max(5, (minutes ?? 30) - 5))}>
-              −
-            </Button>
-            <InputNumber
-              id="session-minutes"
-              min={5}
-              max={240}
-              step={5}
-              precision={0}
-              controls={false}
-              value={minutes}
-              onChange={(value) =>
-                setMinutes(value === null ? null : Number(value))
-              }
-              suffix="min"
-              aria-label="Duración total de la sesión en minutos"
-            />
-            <Button
-              style={{ paddingBottom: "4px", fontWeight: "bold" }}
-              aria-label="Sumar 5 minutos"
-              disabled={minutes !== null && minutes >= 240}
-              onClick={() => setMinutes(Math.min(240, (minutes ?? 30) + 5))}>
-              +
-            </Button>
-          </div>
+          <DurationPicker minutes={minutes} onChange={setMinutes} />
           <Checkbox
             checked={allowBreaks && breaks}
             disabled={!allowBreaks}

@@ -80,23 +80,45 @@
   margin-top: 12px;
 }
 .duration-picker {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 156px) 36px;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 12px 0 16px;
-}
-.duration-picker .ant-input-number {
-  width: 150px;
-}
-.session-panel .duration-picker .ant-input-number-input {
-  text-align: center;
-  font-size: 32px;
-  width: 100%;
-  padding: 8px;
 }
 .duration-picker .ant-btn {
-  width: 40px;
-  height: 40px;
-  font-size: 22px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #4d3687;
+  border-color: #cfc2e6;
+  box-shadow: none;
+}
+.duration-picker .ant-btn-icon {
+  display: flex;
+  font-size: 16px;
+}
+.duration-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+}
+.duration-picker .duration-value input {
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 52px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.duration-value span {
+  font-size: 17px;
 }
