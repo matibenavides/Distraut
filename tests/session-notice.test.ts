@@ -28,6 +28,11 @@ test("el descanso y el vencimiento pausan el video visible y volver a concentrac
   assert.equal(pauses, 0)
   visibility = "visible"
   try {
+    for (const phase of ["break", "finished"] as const) {
+      assert.equal(notice.show(phase, false), true)
+      assert.equal(paused, false)
+      assert.equal(pauses, 0)
+    }
     assert.equal(notice.show("break"), true)
     const message = () => document.querySelector('[role="status"]')?.textContent
     assert.match(message()!, /descanso/)

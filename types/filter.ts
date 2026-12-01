@@ -22,6 +22,7 @@ export interface StoredState {
   hideShorts?: boolean
   hideSuggested?: boolean
   sessionSounds?: boolean
+  pauseVideo?: boolean
   statistics?: UsageStatistics
   collections?: FilterCollection[]
   session?: {

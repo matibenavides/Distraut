@@ -23,7 +23,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     const phase =
       currentState &&
       sessionTransitionPlan(currentState, message.boundary).phase
-    respond({ shown: !!phase && sessionNotice.show(phase) })
+    respond({
+      shown: !!phase && sessionNotice.show(phase, currentState?.pauseVideo)
+    })
   }
 })
 

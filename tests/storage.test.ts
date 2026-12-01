@@ -29,6 +29,7 @@ import {
   setCollectionEnabled,
   setFilterEnabled,
   setFilteringEnabled,
+  setPauseVideo,
   setSessionSounds,
   setShortsHidden,
   setStudySessionPaused,
@@ -494,6 +495,22 @@ test("el silencio persiste entre sesiones y valida la preferencia guardada", asy
   assert.equal((await getStoredState()).sessionSounds, false)
   values.distrautState = { ...(await getStoredState()), sessionSounds: "false" }
   await assert.rejects(setSessionSounds(true), /formato no compatible/)
+})
+
+test("pausar el video es independiente de los descansos y del sonido", async () => {
+  assert.equal((await getStoredState()).pauseVideo, undefined)
+  await setPauseVideo(false)
+  await startStudySession(30, true)
+  await setSessionSounds(false)
+  const state = await getStoredState()
+  assert.equal(state.session?.breaks, true)
+  assert.equal(state.pauseVideo, false)
+  await setPauseVideo(true)
+  assert.equal((await getStoredState()).sessionSounds, false)
+  await endStudySession()
+  assert.equal((await getStoredState()).pauseVideo, true)
+  values.distrautState = { ...state, pauseVideo: "false" }
+  await assert.rejects(getStoredState(), /formato no compatible/)
 })
 
 test("Shorts persiste independiente de los filtros y de la sesión", async () => {

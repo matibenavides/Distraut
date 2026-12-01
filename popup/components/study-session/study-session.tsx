@@ -1,14 +1,19 @@
-import { Button, Checkbox, Statistic } from "antd"
-import { useState } from "react"
+import CaretRightFilled from "@ant-design/icons/es/icons/CaretRightFilled"
+import PauseOutlined from "@ant-design/icons/es/icons/PauseOutlined"
+import QuestionCircleOutlined from "@ant-design/icons/es/icons/QuestionCircleOutlined"
+import { Button, Checkbox, Popover, Statistic } from "antd"
+import { Fragment, useState } from "react"
 
 import {
   breakMinutes,
+  focusPeriods,
   getSessionTiming,
   minimumBreakSession,
   sessionPhaseLabels
 } from "../../../lib/session"
 import {
   endStudySession,
+  setPauseVideo,
   setSessionSounds,
   setStudySessionPaused,
   startStudySession
@@ -27,7 +32,8 @@ export function StudySession({
   now: number
 }) {
   const [minutes, setMinutes] = useState<number | null>(30)
-  const [breaks, setBreaks] = useState(true)
+  const [omitBreaks, setOmitBreaks] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
   const validMinutes =
@@ -37,97 +43,195 @@ export function StudySession({
     minutes <= 240
   const allowBreaks = validMinutes && minutes >= minimumBreakSession
   const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
+  const plan =
+    !active && validMinutes
+      ? focusPeriods(minutes, allowBreaks && !omitBreaks)
+      : []
+  const restMinutes = Math.max(0, plan.length - 1) * breakMinutes
   return (
     <section
       className="session-panel"
       data-phase={timing?.phase}
       aria-labelledby="session-title">
-      <div className="row">
-        <h2 id="session-title">Sesión de estudio</h2>
-        <span className="session-label" role="status">
-          {label}
-        </span>
-      </div>
-      {active ? (
-        <>
-          <div className="clock-row row">
-            {!timing.paused ? (
-              <Statistic.Timer
-                key={timing.nextBoundary}
-                className="session-clock"
-                type="countdown"
-                value={timing.nextBoundary}
-                format="HH:mm:ss"
-                title={
-                  timing.resting
-                    ? `Descanso ${timing.period} de ${timing.periodCount - 1}`
-                    : `Período de concentración ${timing.period} de ${timing.periodCount}`
-                }
-              />
-            ) : (
-              <Statistic
-                className="session-clock"
-                title="Tiempo restante en pausa"
-                value={timing.remaining}
-                formatter={() =>
-                  new Date(timing.remaining).toISOString().slice(11, 19)
-                }
-              />
+      <div className="session-face">
+        <div className="session-heading">
+          <h2 id="session-title" aria-live="polite">
+            {label}
+          </h2>
+          <Popover
+            trigger="click"
+            placement="bottom"
+            open={helpOpen}
+            onOpenChange={setHelpOpen}
+            content={
+              <dl className="session-option-help">
+                <dt>Omitir descansos</dt>
+                <dd>
+                  Desde {minimumBreakSession} min, la sesión incluye descansos
+                  de {breakMinutes} min. Marca esta opción para trabajar de
+                  corrido.
+                </dd>
+                <dt>Pausar video</dt>
+                <dd>
+                  Pausa el video de YouTube al empezar un descanso o al terminar
+                  la sesión.
+                </dd>
+                <dt>Avisos sonoros</dt>
+                <dd>
+                  Suena al empezar y terminar cada descanso y al finalizar la
+                  sesión.
+                </dd>
+              </dl>
+            }>
+            <Button
+              type="text"
+              shape="circle"
+              size="small"
+              icon={<QuestionCircleOutlined />}
+              aria-label="Ayuda sobre las opciones de sesión"
+              aria-expanded={helpOpen}
+            />
+          </Popover>
+        </div>
+        {active ? (
+          <>
+            <div className="session-readout">
+              {!timing.paused ? (
+                <Statistic.Timer
+                  key={timing.nextBoundary}
+                  className="session-clock"
+                  type="countdown"
+                  value={timing.nextBoundary}
+                  format="HH:mm:ss"
+                  title={
+                    timing.resting
+                      ? `Descanso ${timing.period} de ${timing.periodCount - 1}`
+                      : `Período ${timing.period} de ${timing.periodCount}`
+                  }
+                />
+              ) : (
+                <Statistic
+                  className="session-clock"
+                  title="Tiempo restante en pausa"
+                  value={timing.remaining}
+                  formatter={() =>
+                    new Date(timing.remaining).toISOString().slice(11, 19)
+                  }
+                />
+              )}
+            </div>
+            <div className="session-progress-label">
+              <span>Sesión completa</span>
+              <span>
+                {Math.floor(timing.elapsed / 60000)} de{" "}
+                {Math.round(timing.duration / 60000)} min
+              </span>
+            </div>
+            <progress
+              aria-label="Progreso de la sesión completa"
+              max={timing.duration}
+              value={timing.elapsed}
+            />
+          </>
+        ) : (
+          <form
+            id="session-setup"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!validMinutes) return
+              save(() => startStudySession(minutes, allowBreaks && !omitBreaks))
+            }}>
+            <label htmlFor="session-minutes">Duración total</label>
+            <DurationPicker minutes={minutes} onChange={setMinutes} />
+            {!validMinutes && (
+              <small role="status">Elige entre 5 y 240 minutos.</small>
             )}
-          </div>
-          <progress
-            aria-label="Progreso de la sesión completa"
-            max={timing.duration}
-            value={timing.elapsed}
-          />
-          <div className="row session-actions">
+            {minutes !== null && plan.length > 0 && (
+              <>
+                <div className="session-plan" aria-hidden="true">
+                  {plan.map((duration, index) => (
+                    <Fragment key={index}>
+                      {index > 0 && (
+                        <i
+                          className="session-rest"
+                          style={{ flexGrow: breakMinutes }}
+                        />
+                      )}
+                      <i style={{ flexGrow: duration }} />
+                    </Fragment>
+                  ))}
+                </div>
+                <div className="session-plan-key">
+                  <span>{minutes - restMinutes} min de concentración</span>
+                  {restMinutes > 0 && (
+                    <span>{restMinutes} min de descanso</span>
+                  )}
+                </div>
+              </>
+            )}
+          </form>
+        )}
+      </div>
+      <div className="session-controls">
+        {active && (
+          <div className="session-actions">
             <Button
               type="primary"
+              icon={
+                timing.paused ? (
+                  <CaretRightFilled aria-hidden="true" />
+                ) : (
+                  <PauseOutlined aria-hidden="true" />
+                )
+              }
               onClick={() => save(() => setStudySessionPaused(!timing.paused))}>
               {timing.paused ? "Reanudar sesión" : "Pausar sesión"}
             </Button>
             <Button onClick={() => save(endStudySession)}>Finalizar</Button>
           </div>
-          {timing.phase === "focus" && !state.enabled && (
-            <small>Filtrado desactivado. El reloj sigue contando.</small>
+        )}
+        <div className="session-options">
+          {!active && (
+            <Checkbox
+              checked={!allowBreaks || omitBreaks}
+              disabled={!allowBreaks}
+              onChange={(event) => setOmitBreaks(event.target.checked)}>
+              Omitir descansos
+            </Checkbox>
           )}
-        </>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!validMinutes) return
-            save(() => startStudySession(minutes, breaks))
-          }}>
-          <label htmlFor="session-minutes">Duración total de la sesión</label>
-          <DurationPicker minutes={minutes} onChange={setMinutes} />
           <Checkbox
-            checked={allowBreaks && breaks}
-            disabled={!allowBreaks}
-            onChange={(e) => setBreaks(e.target.checked)}>
-            Incluir descansos de {breakMinutes} min
+            checked={state.pauseVideo ?? true}
+            onChange={(event) =>
+              save(() => setPauseVideo(event.target.checked))
+            }>
+            Pausar video
           </Checkbox>
-          {!validMinutes && (
-            <small role="status">Elige entre 5 y 240 minutos.</small>
-          )}
+          <Checkbox
+            checked={state.sessionSounds ?? true}
+            onChange={(event) =>
+              save(() => setSessionSounds(event.target.checked))
+            }>
+            Avisos sonoros
+          </Checkbox>
+        </div>
+        {!active && (
           <Button
             block
             type="primary"
+            icon={<CaretRightFilled aria-hidden="true" />}
             htmlType="submit"
+            form="session-setup"
             disabled={!validMinutes}>
             Comenzar sesión
           </Button>
-        </form>
-      )}
-      <Checkbox
-        checked={state.sessionSounds ?? true}
-        onChange={(event) => {
-          const enabled = event.target.checked
-          void save(() => setSessionSounds(enabled))
-        }}>
-        Avisos sonoros de descanso y fin de sesión
-      </Checkbox>
-      {!active && <small>Al finalizar la sesión se detiene el filtrado.</small>}
+        )}
+        {!active && (
+          <small>Al finalizar la sesión se detiene el filtrado.</small>
+        )}
+        {timing?.phase === "focus" && !state.enabled && (
+          <small>Filtrado desactivado. El reloj sigue contando.</small>
+        )}
+      </div>
     </section>
   )
 }

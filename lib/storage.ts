@@ -43,6 +43,7 @@ function parseStoredState(stored: unknown): StoredState {
     ("hideShorts" in stored && typeof stored.hideShorts !== "boolean") ||
     ("hideSuggested" in stored && typeof stored.hideSuggested !== "boolean") ||
     ("sessionSounds" in stored && typeof stored.sessionSounds !== "boolean") ||
+    ("pauseVideo" in stored && typeof stored.pauseVideo !== "boolean") ||
     !("filters" in stored) ||
     !Array.isArray(stored.filters) ||
     !stored.filters.every(isFilter) ||
@@ -351,6 +352,10 @@ export function recordPlayback(start: number, end: number) {
 
 export function setSessionSounds(sessionSounds: boolean) {
   return updateState((state) => ({ ...state, sessionSounds }))
+}
+
+export function setPauseVideo(pauseVideo: boolean) {
+  return updateState((state) => ({ ...state, pauseVideo }))
 }
 
 export function startStudySession(minutes: number, breaks = false) {

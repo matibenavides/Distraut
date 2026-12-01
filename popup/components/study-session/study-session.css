@@ -1,83 +1,40 @@
 .session-panel {
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 14px;
-  background: #eee6f7;
+  --focus-ink: #4d3687;
+  --rest-ink: #32836c;
+  border: 1px solid #d9d1e9;
+  border-radius: 18px;
+  margin-top: 12px;
+  padding: 0;
+  background: white;
+  overflow: clip;
 }
-.session-label {
-  color: #624096;
-  font-size: 12px;
+.session-face {
+  padding: 15px 18px;
+  background: #eee8fa;
+  color: #38275d;
 }
-.session-panel form {
-  margin: 8px 0;
-}
-.session-panel input {
-  width: 85px;
-}
-.session-panel progress {
-  display: block;
-  width: 100%;
-  height: 8px;
-  accent-color: #65449a;
-  margin: 8px 0 12px;
-}
-.clock {
-  font-size: 40px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-}
-.clock-row {
-  justify-content: flex-start;
-  gap: 12px;
-}
-.session-panel[data-phase] .session-label {
-  color: #352946;
-  background: #ffffffb8;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-weight: 700;
-}
-.session-summary {
+.session-heading,
+.session-plan-key,
+.session-progress-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 12px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  background: #eee6f7;
+  gap: 8px;
 }
-.session-panel[data-phase="break"],
-.session-summary[data-phase="break"] {
-  background: #def1e6;
+.session-heading h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
-.session-panel[data-phase="break"] .session-clock .ant-statistic-content {
-  color: #225138;
-  font-weight: 700;
+.session-heading .ant-btn {
+  color: inherit;
+  width: 30px;
+  height: 30px;
 }
-.session-panel[data-phase="paused"],
-.session-summary[data-phase="paused"] {
-  background: #faf0da;
-}
-.session-panel[data-phase="finished"],
-.session-summary[data-phase="finished"] {
-  background: #e6ecf5;
-}
-.session-clock .ant-statistic-content {
-  font-size: 40px;
-  font-variant-numeric: tabular-nums;
-  color: #30293f;
-}
-.session-clock .ant-statistic-title {
-  color: #625b70;
-  font-size: 12px;
-}
-.session-actions {
-  justify-content: flex-start;
-}
-.session-panel form .ant-btn-block {
-  margin-top: 12px;
+.session-panel form > label {
+  text-align: center;
+  margin: 6px 0 0;
+  font-weight: 500;
 }
 .duration-picker {
   display: grid;
@@ -121,4 +78,157 @@
 }
 .duration-value span {
   font-size: 17px;
+}
+.session-plan {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin: 9px 0 6px;
+}
+.session-plan i {
+  flex-basis: 0;
+  background: var(--focus-ink);
+  border-radius: 3px;
+}
+.session-plan .session-rest {
+  background: var(--rest-ink);
+}
+.session-plan-key,
+.session-progress-label {
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.session-plan-key span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 5px;
+  border-radius: 2px;
+  background: var(--focus-ink);
+}
+.session-plan-key span + span::before {
+  background: var(--rest-ink);
+}
+.session-controls {
+  padding: 12px 16px;
+}
+.session-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.session-options .ant-checkbox-wrapper {
+  margin: 0;
+  font-size: 12px;
+}
+.session-options .ant-checkbox-label {
+  padding-inline: 5px 0;
+}
+.session-controls .ant-btn {
+  min-height: 37px;
+  font-weight: 600;
+}
+.session-controls small {
+  margin-top: 5px;
+  text-align: center;
+}
+.session-option-help {
+  margin: 0;
+  max-width: 235px;
+}
+.session-option-help dt {
+  font-weight: 600;
+}
+.session-option-help dd {
+  margin: 0;
+}
+.session-option-help dd + dt {
+  margin-top: 8px;
+}
+.session-panel:is(
+    [data-phase="focus"],
+    [data-phase="break"],
+    [data-phase="paused"]
+  )
+  .session-face {
+  background: #423163;
+  color: #fcfaff;
+}
+.session-panel[data-phase="break"] .session-face {
+  background: #245647;
+}
+.session-panel[data-phase="paused"] .session-face {
+  background: #56462f;
+}
+.session-panel[data-phase="finished"] .session-face {
+  background: #e6ecf5;
+}
+.session-readout {
+  margin: 8px 0 13px;
+}
+.session-clock .ant-statistic-content {
+  color: inherit;
+  font-size: 52px;
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.session-face .session-clock {
+  color: inherit;
+}
+.session-panel .session-face .session-clock .ant-statistic-title {
+  color: #f4efff;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+.session-panel progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  margin-top: 5px;
+  border: 0;
+}
+.session-panel progress::-webkit-progress-bar {
+  background: #ffffff38;
+  border-radius: 4px;
+}
+.session-panel progress::-webkit-progress-value {
+  background: #afe7ce;
+  border-radius: 4px;
+}
+.session-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.session-actions + .session-options {
+  margin-bottom: 0;
+}
+
+.session-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #eee6f7;
+}
+.session-summary[data-phase="break"] {
+  background: #def1e6;
+}
+.session-summary[data-phase="paused"] {
+  background: #faf0da;
+}
+.session-summary[data-phase="finished"] {
+  background: #e6ecf5;
 }
