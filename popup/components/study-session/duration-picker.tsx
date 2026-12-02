@@ -2,6 +2,8 @@ import MinusOutlined from "@ant-design/icons/es/icons/MinusOutlined"
 import PlusOutlined from "@ant-design/icons/es/icons/PlusOutlined"
 import { Button } from "antd"
 
+import { maximumSessionMinutes } from "../../../lib/session"
+
 export function DurationPicker({
   minutes,
   onChange
@@ -10,7 +12,9 @@ export function DurationPicker({
   onChange: (minutes: number | null) => void
 }) {
   function step(delta: number) {
-    onChange(Math.max(5, Math.min(240, (minutes ?? 30) + delta)))
+    onChange(
+      Math.max(5, Math.min(maximumSessionMinutes, (minutes ?? 30) + delta))
+    )
   }
 
   return (
@@ -30,14 +34,18 @@ export function DurationPicker({
           role="spinbutton"
           aria-label="Duración total de la sesión en minutos"
           aria-valuemin={5}
-          aria-valuemax={240}
+          aria-valuemax={maximumSessionMinutes}
           aria-valuenow={minutes ?? undefined}
           required
           value={minutes ?? ""}
           style={{ width: `${String(minutes ?? 0).length + 0.5}ch` }}
           onChange={({ currentTarget: { value } }) => {
             if (/^\d*$/.test(value)) {
-              onChange(value === "" ? null : Math.min(240, Number(value)))
+              onChange(
+                value === ""
+                  ? null
+                  : Math.min(maximumSessionMinutes, Number(value))
+              )
             }
           }}
           onBlur={() => {
@@ -56,7 +64,7 @@ export function DurationPicker({
         shape="circle"
         icon={<PlusOutlined aria-hidden="true" />}
         aria-label="Sumar 5 minutos"
-        disabled={minutes === 240}
+        disabled={minutes === maximumSessionMinutes}
         onClick={() => step(5)}
       />
     </div>

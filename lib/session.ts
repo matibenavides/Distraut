@@ -2,6 +2,7 @@ import type { StoredState } from "../types/filter"
 
 const minute = 60000
 export const minimumBreakSession = 30
+export const maximumSessionMinutes = 240
 export const breakMinutes = 5
 
 export function focusPeriods(minutes: number, breaks: boolean): number[] {

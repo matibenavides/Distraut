@@ -2,12 +2,13 @@ import CaretRightFilled from "@ant-design/icons/es/icons/CaretRightFilled"
 import PauseOutlined from "@ant-design/icons/es/icons/PauseOutlined"
 import QuestionCircleOutlined from "@ant-design/icons/es/icons/QuestionCircleOutlined"
 import { Button, Checkbox, Popover, Statistic } from "antd"
-import { Fragment, useState } from "react"
+import { useState } from "react"
 
 import {
   breakMinutes,
   focusPeriods,
   getSessionTiming,
+  maximumSessionMinutes,
   minimumBreakSession,
   sessionPhaseLabels
 } from "../../../lib/session"
@@ -21,6 +22,9 @@ import {
 import type { StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
 import { DurationPicker } from "./duration-picker"
+
+
+const maxPlanSegments = focusPeriods(maximumSessionMinutes, true).length * 2 - 1
 
 export function StudySession({
   state,
@@ -40,7 +44,7 @@ export function StudySession({
     minutes !== null &&
     Number.isInteger(minutes) &&
     minutes >= 5 &&
-    minutes <= 240
+    minutes <= maximumSessionMinutes
   const allowBreaks = validMinutes && minutes >= minimumBreakSession
   const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
   const plan =
@@ -48,6 +52,9 @@ export function StudySession({
       ? focusPeriods(minutes, allowBreaks && !omitBreaks)
       : []
   const restMinutes = Math.max(0, plan.length - 1) * breakMinutes
+  const segments = plan.flatMap((duration, index) =>
+    index === 0 ? [duration] : [breakMinutes, duration]
+  )
   return (
     <section
       className="session-panel"
@@ -143,32 +150,29 @@ export function StudySession({
             }}>
             <label htmlFor="session-minutes">Duración total</label>
             <DurationPicker minutes={minutes} onChange={setMinutes} />
-            {!validMinutes && (
-              <small role="status">Elige entre 5 y 240 minutos.</small>
-            )}
-            {minutes !== null && plan.length > 0 && (
-              <>
-                <div className="session-plan" aria-hidden="true">
-                  {plan.map((duration, index) => (
-                    <Fragment key={index}>
-                      {index > 0 && (
-                        <i
-                          className="session-rest"
-                          style={{ flexGrow: breakMinutes }}
-                        />
-                      )}
-                      <i style={{ flexGrow: duration }} />
-                    </Fragment>
-                  ))}
-                </div>
-                <div className="session-plan-key">
+            <div className="session-plan" aria-hidden="true">
+              {Array.from({ length: maxPlanSegments }, (_, index) => (
+                <i
+                  key={index}
+                  data-visible={Boolean(segments[index]) || undefined}
+                  style={{ flexGrow: segments[index] ?? 0 }}
+                />
+              ))}
+            </div>
+            <div className="session-plan-key">
+              {validMinutes ? (
+                <>
                   <span>{minutes - restMinutes} min de concentración</span>
                   {restMinutes > 0 && (
                     <span>{restMinutes} min de descanso</span>
                   )}
-                </div>
-              </>
-            )}
+                </>
+              ) : (
+                <small role="status">
+                  Elige entre 5 y {maximumSessionMinutes} minutos.
+                </small>
+              )}
+            </div>
           </form>
         )}
       </div>
