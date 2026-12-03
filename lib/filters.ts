@@ -1,6 +1,6 @@
 import type { Filter, FilterCollection, FilterType } from "../types/filter"
 
-export const MAX_COLLECTION_NAME_LENGTH = 24
+export const MAX_COLLECTION_NAME_LENGTH = 30
 
 export function orderedCollections(
   collections: readonly FilterCollection[] = []

@@ -238,7 +238,7 @@ function IndexPopup() {
   const sessionPanel = (
     <>
       <h1 ref={sessionHeading} tabIndex={-1}>
-        Distraut
+        Distraut YT
       </h1>
       {feedback}
       {state && (

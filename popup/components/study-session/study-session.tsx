@@ -23,7 +23,6 @@ import type { StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
 import { DurationPicker } from "./duration-picker"
 
-
 const maxPlanSegments = focusPeriods(maximumSessionMinutes, true).length * 2 - 1
 
 export function StudySession({
@@ -36,7 +35,7 @@ export function StudySession({
   now: number
 }) {
   const [minutes, setMinutes] = useState<number | null>(30)
-  const [omitBreaks, setOmitBreaks] = useState(false)
+  const [includeBreaks, setIncludeBreaks] = useState(true)
   const [helpOpen, setHelpOpen] = useState(false)
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
@@ -49,7 +48,7 @@ export function StudySession({
   const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
   const plan =
     !active && validMinutes
-      ? focusPeriods(minutes, allowBreaks && !omitBreaks)
+      ? focusPeriods(minutes, allowBreaks && includeBreaks)
       : []
   const restMinutes = Math.max(0, plan.length - 1) * breakMinutes
   const segments = plan.flatMap((duration, index) =>
@@ -72,11 +71,11 @@ export function StudySession({
             onOpenChange={setHelpOpen}
             content={
               <dl className="session-option-help">
-                <dt>Omitir descansos</dt>
+                <dt>Descansos</dt>
                 <dd>
-                  Desde {minimumBreakSession} min, la sesión incluye descansos
-                  de {breakMinutes} min. Marca esta opción para trabajar de
-                  corrido.
+                  Desde {minimumBreakSession} min, al marcar esta opción la
+                  sesión incluye descansos de {breakMinutes} min. Desmárcala
+                  para trabajar de corrido.
                 </dd>
                 <dt>Pausar video</dt>
                 <dd>
@@ -146,7 +145,9 @@ export function StudySession({
             onSubmit={(e) => {
               e.preventDefault()
               if (!validMinutes) return
-              save(() => startStudySession(minutes, allowBreaks && !omitBreaks))
+              save(() =>
+                startStudySession(minutes, allowBreaks && includeBreaks)
+              )
             }}>
             <label htmlFor="session-minutes">Duración total</label>
             <DurationPicker minutes={minutes} onChange={setMinutes} />
@@ -197,10 +198,10 @@ export function StudySession({
         <div className="session-options">
           {!active && (
             <Checkbox
-              checked={!allowBreaks || omitBreaks}
+              checked={allowBreaks && includeBreaks}
               disabled={!allowBreaks}
-              onChange={(event) => setOmitBreaks(event.target.checked)}>
-              Omitir descansos
+              onChange={(event) => setIncludeBreaks(event.target.checked)}>
+              Descansos
             </Checkbox>
           )}
           <Checkbox

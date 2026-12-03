@@ -498,13 +498,11 @@ export function AddFilter({
           {
             key: "keyword",
             label: "Palabras",
-            icon: <FontSizeOutlined aria-hidden="true" />,
             children: <FilterGroup type="keyword" {...controls} />
           },
           {
             key: "channel",
             label: "Canales",
-            icon: <YoutubeOutlined aria-hidden="true" />,
             children: <FilterGroup type="channel" {...controls} />
           }
         ]}
