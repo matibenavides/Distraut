@@ -105,6 +105,10 @@
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   border-block: 1px solid #ded6e8;
 }
+.filter-group[data-type="channel"]
+  :is(.folder-index, .folder-content, .filter-chips) {
+  --scrollbar-thumb: #648f7e;
+}
 .folder-index {
   display: flex;
   flex-direction: column;
