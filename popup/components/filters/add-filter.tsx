@@ -1,8 +1,10 @@
 import CheckOutlined from "@ant-design/icons/es/icons/CheckOutlined"
 import CloseOutlined from "@ant-design/icons/es/icons/CloseOutlined"
 import FolderAddOutlined from "@ant-design/icons/es/icons/FolderAddOutlined"
-import FolderOutlined from "@ant-design/icons/es/icons/FolderOutlined"
-import { Button, Dropdown, Tabs } from "antd"
+import FontSizeOutlined from "@ant-design/icons/es/icons/FontSizeOutlined"
+import PlusOutlined from "@ant-design/icons/es/icons/PlusOutlined"
+import YoutubeOutlined from "@ant-design/icons/es/icons/YoutubeOutlined"
+import { Button, Tabs } from "antd"
 import {
   useEffect,
   useRef,
@@ -45,6 +47,7 @@ function FilterGroup({
   endDrag,
   dropTarget,
   createWithSelection,
+  moveSelection,
   busy
 }: {
   type: FilterType
@@ -55,6 +58,7 @@ function FilterGroup({
   startDrag: (event: DragEvent, rule: Filter) => void
   endDrag: () => void
   createWithSelection: (name: string, type: FilterType) => Promise<boolean>
+  moveSelection: (group?: FilterCollection) => Promise<boolean>
   dropTarget: (
     group: FilterCollection | undefined,
     surface: FilterType
@@ -65,11 +69,8 @@ function FilterGroup({
   const [message, setMessage] = useState("")
   const input = useRef<HTMLInputElement>(null)
   const keyword = type === "keyword"
-  const title = keyword ? "Ocultar palabra" : "Ocultar canal"
   const [activeGroup, setActiveGroup] = useState("")
-  const [showMore, setShowMore] = useState(false)
   const [collectionName, setCollectionName] = useState<string | null>(null)
-  const moreTrigger = useRef<HTMLButtonElement>(null)
   const collectionTrigger = useRef<HTMLButtonElement>(null)
   const editingCollection = collectionName !== null
   const byCollection = new Map<string, StoredState["filters"]>()
@@ -87,9 +88,7 @@ function FilterGroup({
   )
 
   const active = groups.find((group) => group.id === activeGroup)
-  const visible = groups.slice(0, 2)
-  if (active && !visible.includes(active)) visible[1] = active
-  const hidden = groups.filter((group) => !visible.includes(group))
+  const entries = active ? byCollection.get(active.id) ?? [] : rules
 
   useEffect(() => {
     if (message && input.current?.getClientRects().length) input.current.focus()
@@ -134,14 +133,6 @@ function FilterGroup({
       </li>
     )
   }
-  const individualChips = rules.length > 0 && (
-    <ul
-      className="filter-chips"
-      aria-label={keyword ? "Palabras individuales" : "Canales individuales"}>
-      {rules.map((rule) => renderChip(rule))}
-    </ul>
-  )
-
   return (
     <div className="filter-group" data-type={type}>
       <form
@@ -155,7 +146,7 @@ function FilterGroup({
           }
         }}>
         <label className="filter-group-title" htmlFor={`new-${type}`}>
-          {title}
+          {keyword ? "Añadir palabra individual" : "Añadir canal individual"}
         </label>
         <div className="filter-entry">
           <input
@@ -174,231 +165,166 @@ function FilterGroup({
             }}
           />
           <button
-            style={{ paddingBottom: "4px", fontWeight: "bold" }}
             className="primary"
             aria-label={keyword ? "Añadir palabra clave" : "Añadir canal"}>
-            <span aria-hidden="true">+</span>
+            <PlusOutlined aria-hidden="true" />
           </button>
         </div>
       </form>
-      <Tabs
-        className="chip-tabs"
-        size="small"
-        tabBarGutter={8}
-        tabBarExtraContent={
-          <div className="chip-tab-actions">
-            {hidden.length > 0 && (
-              <Dropdown
-                trigger={["click"]}
-                placement="bottomRight"
-                open={showMore}
-                onOpenChange={setShowMore}
-                destroyOnHidden
-                disabled={busy}
-                styles={{
-                  menu: { maxHeight: 180, overflowY: "auto", width: 235 }
-                }}
-                menu={{
-                  items: hidden.map((group) => ({
-                    key: group.id,
-                    label: (
-                      <span
-                        className="chip-tab-name collection-menu-name"
-                        title={group.name}
-                        {...dropTarget(group, type)}>
-                        <FolderOutlined aria-hidden="true" /> {group.name}
-                      </span>
-                    )
-                  })),
-                  onClick: ({ key }) => {
-                    setActiveGroup(key)
-                    setShowMore(false)
-                    moreTrigger.current?.focus()
-                  }
-                }}>
-                <Button
-                  ref={moreTrigger}
-                  size="small"
-                  type="text"
-                  className="more-collections-trigger"
-                  aria-label={`Más colecciones (${hidden.length})`}
-                  aria-expanded={showMore}
-                  aria-haspopup="menu"
-                  onDragOver={(event) => {
-                    if (
-                      !busy &&
-                      (event.dataTransfer.types.includes(dragType) ||
-                        event.dataTransfer.types.includes(folderDragType))
-                    )
-                      setShowMore(true)
-                  }}>
-                  <span aria-hidden="true">···</span>
-                </Button>
-              </Dropdown>
-            )}
+      <div className="folder-toolbar">
+        <h3>Carpetas</h3>
+        <Button
+          ref={collectionTrigger}
+          className="new-collection-trigger"
+          size="small"
+          type="text"
+          disabled={busy}
+          icon={editingCollection ? <CloseOutlined /> : <FolderAddOutlined />}
+          aria-expanded={editingCollection}
+          aria-controls={
+            editingCollection ? `collection-editor-${type}` : undefined
+          }
+          aria-label={
+            editingCollection ? "Cerrar nueva colección" : "Nueva colección"
+          }
+          title={editingCollection ? "Cerrar" : "Nueva colección"}
+          onClick={() => {
+            setMessage("")
+            setCollectionName(editingCollection ? null : "")
+          }}>
+          {editingCollection ? "Cerrar" : "Nueva"}
+        </Button>
+      </div>
+      {editingCollection && (
+        <form
+          className="collection-tab-form"
+          id={`collection-editor-${type}`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault()
+              setCollectionName(null)
+              collectionTrigger.current?.focus()
+            }
+          }}
+          onSubmit={async (event) => {
+            event.preventDefault()
+            if (
+              await save(async () => {
+                const next = await addCollection(
+                  collectionName,
+                  undefined,
+                  type
+                )
+                const created = next.collections?.find(
+                  (group) => group.name === collectionName.trim()
+                )
+                if (created) setActiveGroup(created.id)
+                return next
+              })
+            ) {
+              setCollectionName(null)
+              setMessage(`Colección «${collectionName.trim()}» creada.`)
+            }
+          }}>
+          <input
+            autoFocus
+            required
+            aria-label="Nombre de la nueva colección"
+            placeholder={`Nombre (máx. ${MAX_COLLECTION_NAME_LENGTH})`}
+            title={`Máximo ${MAX_COLLECTION_NAME_LENGTH} caracteres`}
+            maxLength={MAX_COLLECTION_NAME_LENGTH}
+            value={collectionName}
+            onChange={(event) => {
+              setCollectionName(event.target.value)
+              setMessage("")
+            }}
+          />
+          <Button
+            size="small"
+            htmlType="submit"
+            type="primary"
+            aria-label="Crear colección"
+            title="Crear colección"
+            disabled={busy}>
+            Crear
+          </Button>
+          {selected.size > 0 && collectionName.trim() && (
             <Button
-              ref={collectionTrigger}
-              className="new-collection-trigger"
               size="small"
-              type="text"
               disabled={busy}
-              icon={
-                editingCollection ? <CloseOutlined /> : <FolderAddOutlined />
-              }
-              aria-expanded={editingCollection}
-              aria-controls={
-                editingCollection ? `collection-editor-${type}` : undefined
-              }
-              aria-label={
-                editingCollection ? "Cerrar nueva colección" : "Nueva colección"
-              }
-              title={editingCollection ? "Cerrar" : "Nueva colección"}
-              onClick={() => {
-                setMessage("")
-                setCollectionName(editingCollection ? null : "")
+              onClick={async () => {
+                if (await createWithSelection(collectionName, type))
+                  setCollectionName(null)
               }}>
-              {editingCollection ? "Cerrar" : "Nueva"}
+              Crear y mover
             </Button>
-          </div>
-        }
-        renderTabBar={(props, TabBar) => (
-          <>
-            <TabBar {...props} />
-            {editingCollection && (
-              <form
-                className="collection-tab-form"
-                id={`collection-editor-${type}`}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault()
-                    setCollectionName(null)
-                    collectionTrigger.current?.focus()
-                  }
-                }}
-                onSubmit={async (event) => {
-                  event.preventDefault()
+          )}
+        </form>
+      )}
+      <div className="folder-browser">
+        <nav
+          className="folder-index"
+          aria-label={keyword ? "Carpetas de palabras" : "Carpetas de canales"}>
+          {[undefined, ...groups].map((group) => {
+            const id = group?.id ?? ""
+            const count = byCollection.get(id)?.length ?? 0
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={id === (active?.id ?? "") ? "true" : undefined}
+                onClick={() => setActiveGroup(id)}
+                {...dropTarget(group, type)}>
+                <span>{group?.name ?? "Individuales"}</span>
+                <span className="folder-count">{count}</span>
+              </button>
+            )
+          })}
+        </nav>
+        <div className="folder-content">
+          <h4>{active?.name ?? "Individuales"}</h4>
+          {selected.size > 0 &&
+            state.filters.some(
+              (rule) =>
+                selected.has(rule.id) && rule.collectionId !== active?.id
+            ) && (
+              <Button size="small" onClick={() => moveSelection(active)}>
+                Mover aquí
+              </Button>
+            )}
+          {active && !active.enabled && <small>Colección en pausa</small>}
+          {entries.length ? (
+            <ul
+              className="filter-chips"
+              aria-label={`${keyword ? "Palabras" : "Canales"} de ${active?.name ?? "Individuales"}`}>
+              {entries.map((rule) => renderChip(rule, active))}
+            </ul>
+          ) : (
+            <small>
+              {keyword ? "Sin palabras aquí." : "Sin canales aquí."}
+            </small>
+          )}
+          {active &&
+            !state.filters.some((rule) => rule.collectionId === active.id) && (
+              <Button
+                type="link"
+                size="small"
+                danger
+                onClick={async () => {
                   if (
                     await save(() =>
-                      addCollection(collectionName, undefined, type)
+                      removeCollection(active.id, { onlyIfEmpty: true })
                     )
                   ) {
-                    setCollectionName(null)
-                    setMessage(`Colección «${collectionName.trim()}» creada.`)
+                    setActiveGroup("")
+                    setMessage(`Colección «${active.name}» eliminada.`)
                   }
                 }}>
-                <input
-                  autoFocus
-                  required
-                  aria-label="Nombre de la nueva colección"
-                  placeholder={`Nombre (máx. ${MAX_COLLECTION_NAME_LENGTH})`}
-                  title={`Máximo ${MAX_COLLECTION_NAME_LENGTH} caracteres`}
-                  maxLength={MAX_COLLECTION_NAME_LENGTH}
-                  value={collectionName}
-                  onChange={(event) => {
-                    setCollectionName(event.target.value)
-                    setMessage("")
-                  }}
-                />
-                <Button
-                  size="small"
-                  htmlType="submit"
-                  type="primary"
-                  aria-label="Crear colección"
-                  title="Crear colección"
-                  disabled={busy}>
-                  Crear
-                </Button>
-                {selected.size > 0 && collectionName.trim() && (
-                  <Button
-                    size="small"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (await createWithSelection(collectionName, type))
-                        setCollectionName(null)
-                    }}>
-                    Crear y mover
-                  </Button>
-                )}
-              </form>
+                Eliminar colección
+              </Button>
             )}
-          </>
-        )}
-        aria-label={
-          keyword ? "Palabras por colección" : "Canales por colección"
-        }
-        activeKey={active?.id ?? ""}
-        onChange={setActiveGroup}
-        items={[
-          {
-            key: "",
-            label: (
-              <span className="chip-tab-name" {...dropTarget(undefined, type)}>
-                Individuales
-              </span>
-            ),
-            children: individualChips || (
-              <small>Sin filtros individuales.</small>
-            )
-          },
-          ...visible.map((group) => ({
-            key: group.id,
-            label: (
-              <span
-                className="chip-tab-name"
-                title={group.name}
-                {...dropTarget(group, type)}>
-                <FolderOutlined aria-hidden="true" />{" "}
-                <span className="collection-tab-label">{group.name}</span>
-              </span>
-            ),
-            children: (
-              <>
-                {!group.enabled && <small>Colección en pausa</small>}
-                {byCollection.has(group.id) ? (
-                  <ul
-                    className="filter-chips collection-chips"
-                    aria-label={`${keyword ? "Palabras" : "Canales"} de ${group.name}`}>
-                    {byCollection
-                      .get(group.id)!
-                      .map((rule) => renderChip(rule, group))}
-                  </ul>
-                ) : state.filters.some(
-                    (rule) => rule.collectionId === group.id
-                  ) ? (
-                  <small>
-                    {keyword
-                      ? "Sin palabras en esta colección."
-                      : "Sin canales en esta colección."}
-                  </small>
-                ) : (
-                  <div className="empty-collection">
-                    <small>Colección vacía</small>
-                    <Button
-                      type="link"
-                      size="small"
-                      danger
-                      disabled={busy}
-                      aria-label={`Eliminar colección ${group.name}`}
-                      onClick={async () => {
-                        setMessage("")
-                        if (
-                          await save(() =>
-                            removeCollection(group.id, { onlyIfEmpty: true })
-                          )
-                        ) {
-                          setActiveGroup("")
-                          setMessage(`Se eliminó la colección «${group.name}».`)
-                        }
-                      }}>
-                      Eliminar colección
-                    </Button>
-                  </div>
-                )}
-              </>
-            )
-          }))
-        ]}
-      />
+        </div>
+      </div>
       <small className="feedback" role="status">
         {message}
       </small>
@@ -435,7 +361,11 @@ export function AddFilter({
 
   useEffect(() => {
     if (notice && composer.current?.getClientRects().length)
-      composer.current.querySelector("input")?.focus()
+      composer.current
+        .querySelector<HTMLInputElement>(
+          ".ant-tabs-tabpane-active .filter-entry input"
+        )
+        ?.focus()
   }, [notice])
 
   function toggle(rule: Filter) {
@@ -555,19 +485,40 @@ export function AddFilter({
     startDrag,
     endDrag,
     dropTarget,
+    moveSelection: (group?: FilterCollection) => transfer(selected, group),
     createWithSelection: (name: string, type: FilterType) =>
       transfer(selected, name, type)
   }
   return (
     <div className="filter-composer" ref={composer}>
-      <p className="filter-intro">
-        Selecciona etiquetas y arrástralas a una carpeta para agruparlas. Para
-        sacarlas, suéltalas en Individuales.{" "}
-        {(state.collections?.length ?? 0) > 1 &&
-          "Arrastra una carpeta sobre otra para intercambiar su posición."}
-      </p>
-      <FilterGroup type="keyword" {...controls} />
-      <FilterGroup type="channel" {...controls} />
+      <Tabs
+        className="filter-kind-tabs"
+        aria-label="Tipo de filtro"
+        items={[
+          {
+            key: "keyword",
+            label: "Palabras",
+            icon: <FontSizeOutlined aria-hidden="true" />,
+            children: <FilterGroup type="keyword" {...controls} />
+          },
+          {
+            key: "channel",
+            label: "Canales",
+            icon: <YoutubeOutlined aria-hidden="true" />,
+            children: <FilterGroup type="channel" {...controls} />
+          }
+        ]}
+      />
+      <details className="filter-intro">
+        <summary>Cómo agrupar etiquetas</summary>
+        <p>
+          Selecciona etiquetas y arrástralas a una carpeta para agruparlas. Para
+          sacarlas, suéltalas en Individuales. También puedes seleccionar
+          etiquetas, abrir «Nueva» y elegir «Crear y mover».{" "}
+          {(state.collections?.length ?? 0) > 1 &&
+            "Arrastra una carpeta sobre otra para intercambiar su posición."}
+        </p>
+      </details>
       <small className="feedback" role="status">
         {notice}
       </small>

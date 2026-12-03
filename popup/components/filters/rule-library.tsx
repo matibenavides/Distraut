@@ -38,10 +38,7 @@ export function RuleLibrary({
   const current = Math.min(page, last)
   const start = current * pageSize
   return (
-    <section>
-      <h2>
-        {initialOrigin ? "Filtros de esta colección" : "Filtros guardados"}
-      </h2>
+    <section className="rule-library" aria-label="Buscar y gestionar filtros">
       {!initialOrigin && (
         <>
           <label htmlFor="origin">Mostrar filtros de</label>
@@ -71,7 +68,7 @@ export function RuleLibrary({
           setQuery(e.target.value)
           setPage(0)
         }}
-        placeholder="Escribe para encontrar un filtro existente…"
+        placeholder="Palabra o nombre del canal"
       />
       <div className="row library-tools">
         <div className="types" role="group" aria-label="Tipo de regla">
@@ -99,6 +96,7 @@ export function RuleLibrary({
                 <small>
                   {group?.name ?? "Individual"}
                   {group && !group.enabled && " · En pausa"}
+                  {!rule.enabled && " · Filtro pausado"}
                 </small>
               </div>
               <button

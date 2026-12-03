@@ -341,39 +341,31 @@ function IndexPopup() {
         <fieldset disabled={busy} aria-busy={busy}>
           {view === "home" && (
             <>
-              <section aria-labelledby="hidden-filters-title">
-                <h2 id="hidden-filters-title">Palabras y canales ocultos</h2>
+              <section
+                className="filter-workspace"
+                aria-label="Palabras y canales ocultos">
+                <button
+                  className="filter-library-link"
+                  onClick={() => openRules()}>
+                  Filtros guardados <span>{state.filters.length}</span>
+                  <span aria-hidden="true">›</span>
+                </button>
                 <AddFilter
                   state={state}
                   save={save}
                   busy={busy}
                   onSelectionCount={setSelectionCount}
                 />
-                <button
-                  className="filter-library-link"
-                  onClick={() => openRules()}>
-                  Ver todos y gestionar ({state.filters.length}) ›
-                </button>
               </section>
-              <section>
-                <div className="row">
-                  <h2>Colecciones</h2>
-                  <button onClick={() => setView("collections")}>
-                    {groups.length
-                      ? `Ver todas (${groups.length})`
-                      : "Crear colección"}
-                  </button>
-                </div>
-                {groups[0] ? (
-                  collectionRow(groups[0])
-                ) : (
-                  <p>Agrupa palabras y canales para pausarlos juntos.</p>
-                )}
-              </section>
+              <button
+                className="manage-folders"
+                onClick={() => setView("collections")}>
+                Gestionar colecciones
+              </button>
             </>
           )}
           {view === "collections" && (
-            <>
+            <div className="filter-collection-manager">
               <form
                 className="create-form"
                 onSubmit={async (e) => {
@@ -397,7 +389,7 @@ function IndexPopup() {
               </form>
               <div className="collection-list">{groups.map(collectionRow)}</div>
               {!groups.length && <p>Todavía no tienes colecciones.</p>}
-            </>
+            </div>
           )}
           {view === "rules" && (
             <>
