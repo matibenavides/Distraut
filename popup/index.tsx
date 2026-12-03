@@ -58,6 +58,7 @@ function IndexPopup() {
       ? state?.collections?.find((group) => group.id === origin)
       : undefined
   const heading = useRef<HTMLHeadingElement>(null)
+  const filterWorkspace = useRef<HTMLElement>(null)
   const sessionHeading = useRef<HTMLHeadingElement>(null)
   const focusedBeforeSave = useRef<HTMLElement | null>(null)
 
@@ -69,7 +70,7 @@ function IndexPopup() {
           ? previous
           : tab === "session"
             ? sessionHeading.current
-            : heading.current
+            : heading.current ?? filterWorkspace.current
         target?.focus()
         focusedBeforeSave.current = null
       }
@@ -111,7 +112,7 @@ function IndexPopup() {
   }, [attempt])
 
   useEffect(() => {
-    heading.current?.focus()
+    ;(heading.current ?? filterWorkspace.current)?.focus()
   }, [view])
 
   const save: Save = async (operation) => {
@@ -314,54 +315,59 @@ function IndexPopup() {
             : "‹ Volver a filtros"}
         </button>
       )}
-      <div className="row">
+      {view !== "home" && (
         <h1 ref={heading} tabIndex={-1}>
-          {view === "home"
-            ? "Filtros"
-            : view === "rules"
-              ? inCollection?.name ?? "Filtros guardados"
-              : "Colecciones"}
+          {view === "rules"
+            ? inCollection?.name ?? "Filtros guardados"
+            : "Colecciones"}
         </h1>
-        {view === "home" && (
-          <small className="selection-count" role="status">
-            {selectionCount > 0
-              ? `${selectionCount} ${selectionCount === 1 ? "filtro seleccionado" : "filtros seleccionados"}`
-              : ""}
-          </small>
-        )}
-        {view === "home" && state && (
-          <div className="filter-heading-actions">
-            <FeedSuggestions busy={busy} collections={state.collections} />
-            <CollectionJsonMenu state={state} save={save} busy={busy} />
-          </div>
-        )}
-      </div>
+      )}
       {feedback}
       {state && (
         <fieldset disabled={busy} aria-busy={busy}>
           {view === "home" && (
             <>
               <section
+                ref={filterWorkspace}
+                tabIndex={-1}
                 className="filter-workspace"
                 aria-label="Palabras y canales ocultos">
+                <AddFilter
+                  state={state}
+                  save={save}
+                  busy={busy}
+                  onSelectionCount={setSelectionCount}
+                  actions={
+                    <div className="filter-heading-actions">
+                      <FeedSuggestions
+                        busy={busy}
+                        collections={state.collections}
+                      />
+                      <CollectionJsonMenu
+                        state={state}
+                        save={save}
+                        busy={busy}
+                      />
+                    </div>
+                  }
+                />
+                <small className="selection-count" role="status">
+                  {selectionCount > 0
+                    ? `${selectionCount} ${selectionCount === 1 ? "filtro seleccionado" : "filtros seleccionados"}`
+                    : ""}
+                </small>
+                <button
+                  className="manage-folders"
+                  onClick={() => setView("collections")}>
+                  Gestionar colecciones
+                </button>
                 <button
                   className="filter-library-link"
                   onClick={() => openRules()}>
                   Filtros guardados <span>{state.filters.length}</span>
                   <span aria-hidden="true">›</span>
                 </button>
-                <AddFilter
-                  state={state}
-                  save={save}
-                  busy={busy}
-                  onSelectionCount={setSelectionCount}
-                />
               </section>
-              <button
-                className="manage-folders"
-                onClick={() => setView("collections")}>
-                Gestionar colecciones
-              </button>
             </>
           )}
           {view === "collections" && (

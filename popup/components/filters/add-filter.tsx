@@ -10,7 +10,8 @@ import {
   useRef,
   useState,
   type DragEvent,
-  type HTMLAttributes
+  type HTMLAttributes,
+  type ReactNode
 } from "react"
 
 import {
@@ -336,12 +337,14 @@ export function AddFilter({
   state,
   save,
   busy,
-  onSelectionCount
+  onSelectionCount,
+  actions
 }: {
   state: StoredState
   save: Save
   busy: boolean
   onSelectionCount: (count: number) => void
+  actions: ReactNode
 }) {
   const [marked, setMarked] = useState<Filter[]>([])
   const [over, setOver] = useState("")
@@ -494,6 +497,7 @@ export function AddFilter({
       <Tabs
         className="filter-kind-tabs"
         aria-label="Tipo de filtro"
+        tabBarExtraContent={actions}
         items={[
           {
             key: "keyword",

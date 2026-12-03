@@ -57,7 +57,10 @@
   margin: 2px 0 6px;
 }
 .filter-kind-tabs.ant-tabs > .ant-tabs-nav {
-  margin: 9px 0 0;
+  margin: 0;
+}
+.filter-kind-tabs > .ant-tabs-nav .ant-tabs-extra-content {
+  margin-inline-start: 12px;
 }
 .filter-kind-tabs > .ant-tabs-nav .ant-tabs-nav-list {
   width: 100%;
@@ -248,9 +251,10 @@
 .filter-workspace {
   border: 0;
   padding: 0;
-  margin-top: 12px;
+  margin-top: 0;
 }
 .filter-workspace button.filter-library-link {
+  margin-top: 8px;
   width: 100%;
   display: flex;
   align-items: center;
