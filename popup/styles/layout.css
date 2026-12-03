@@ -48,3 +48,49 @@
   overflow-wrap: anywhere;
   line-height: 1.2;
 }
+
+:is(.popup, .folder-index, .folder-content, .filter-chips) {
+  --scrollbar-thumb: #9583ae;
+  --scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+@supports not (scrollbar-color: auto) {
+  :is(.popup, .folder-index, .folder-content, .filter-chips) {
+    scrollbar-width: auto;
+  }
+  :is(
+      .popup,
+      .folder-index,
+      .folder-content,
+      .filter-chips
+    )::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  :is(
+      .popup,
+      .folder-index,
+      .folder-content,
+      .filter-chips
+    )::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  :is(
+      .popup,
+      .folder-index,
+      .folder-content,
+      .filter-chips
+    )::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :is(.popup, .folder-index, .folder-content, .filter-chips) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    --scrollbar-thumb: CanvasText;
+    --scrollbar-track: Canvas;
+  }
+}

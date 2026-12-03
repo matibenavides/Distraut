@@ -58,6 +58,7 @@ function IndexPopup() {
       ? state?.collections?.find((group) => group.id === origin)
       : undefined
   const heading = useRef<HTMLHeadingElement>(null)
+  const filterWorkspace = useRef<HTMLElement>(null)
   const sessionHeading = useRef<HTMLHeadingElement>(null)
   const focusedBeforeSave = useRef<HTMLElement | null>(null)
 
@@ -69,7 +70,7 @@ function IndexPopup() {
           ? previous
           : tab === "session"
             ? sessionHeading.current
-            : heading.current
+            : heading.current ?? filterWorkspace.current
         target?.focus()
         focusedBeforeSave.current = null
       }
@@ -111,7 +112,7 @@ function IndexPopup() {
   }, [attempt])
 
   useEffect(() => {
-    heading.current?.focus()
+    ;(heading.current ?? filterWorkspace.current)?.focus()
   }, [view])
 
   const save: Save = async (operation) => {
@@ -238,7 +239,7 @@ function IndexPopup() {
   const sessionPanel = (
     <>
       <h1 ref={sessionHeading} tabIndex={-1}>
-        Distraut
+        Distraut YT
       </h1>
       {feedback}
       {state && (
@@ -314,66 +315,63 @@ function IndexPopup() {
             : "‹ Volver a filtros"}
         </button>
       )}
-      <div className="row">
+      {view !== "home" && (
         <h1 ref={heading} tabIndex={-1}>
-          {view === "home"
-            ? "Filtros"
-            : view === "rules"
-              ? inCollection?.name ?? "Filtros guardados"
-              : "Colecciones"}
+          {view === "rules"
+            ? inCollection?.name ?? "Filtros guardados"
+            : "Colecciones"}
         </h1>
-        {view === "home" && (
-          <small className="selection-count" role="status">
-            {selectionCount > 0
-              ? `${selectionCount} ${selectionCount === 1 ? "filtro seleccionado" : "filtros seleccionados"}`
-              : ""}
-          </small>
-        )}
-        {view === "home" && state && (
-          <div className="filter-heading-actions">
-            <FeedSuggestions busy={busy} collections={state.collections} />
-            <CollectionJsonMenu state={state} save={save} busy={busy} />
-          </div>
-        )}
-      </div>
+      )}
       {feedback}
       {state && (
         <fieldset disabled={busy} aria-busy={busy}>
           {view === "home" && (
             <>
-              <section aria-labelledby="hidden-filters-title">
-                <h2 id="hidden-filters-title">Palabras y canales ocultos</h2>
+              <section
+                ref={filterWorkspace}
+                tabIndex={-1}
+                className="filter-workspace"
+                aria-label="Palabras y canales ocultos">
                 <AddFilter
                   state={state}
                   save={save}
                   busy={busy}
                   onSelectionCount={setSelectionCount}
+                  actions={
+                    <div className="filter-heading-actions">
+                      <FeedSuggestions
+                        busy={busy}
+                        collections={state.collections}
+                      />
+                      <CollectionJsonMenu
+                        state={state}
+                        save={save}
+                        busy={busy}
+                      />
+                    </div>
+                  }
                 />
+                <small className="selection-count" role="status">
+                  {selectionCount > 0
+                    ? `${selectionCount} ${selectionCount === 1 ? "filtro seleccionado" : "filtros seleccionados"}`
+                    : ""}
+                </small>
+                <button
+                  className="manage-folders"
+                  onClick={() => setView("collections")}>
+                  Gestionar colecciones
+                </button>
                 <button
                   className="filter-library-link"
                   onClick={() => openRules()}>
-                  Ver todos y gestionar ({state.filters.length}) ›
+                  Filtros guardados <span>{state.filters.length}</span>
+                  <span aria-hidden="true">›</span>
                 </button>
-              </section>
-              <section>
-                <div className="row">
-                  <h2>Colecciones</h2>
-                  <button onClick={() => setView("collections")}>
-                    {groups.length
-                      ? `Ver todas (${groups.length})`
-                      : "Crear colección"}
-                  </button>
-                </div>
-                {groups[0] ? (
-                  collectionRow(groups[0])
-                ) : (
-                  <p>Agrupa palabras y canales para pausarlos juntos.</p>
-                )}
               </section>
             </>
           )}
           {view === "collections" && (
-            <>
+            <div className="filter-collection-manager">
               <form
                 className="create-form"
                 onSubmit={async (e) => {
@@ -397,7 +395,7 @@ function IndexPopup() {
               </form>
               <div className="collection-list">{groups.map(collectionRow)}</div>
               {!groups.length && <p>Todavía no tienes colecciones.</p>}
-            </>
+            </div>
           )}
           {view === "rules" && (
             <>
