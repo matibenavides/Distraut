@@ -1,7 +1,10 @@
 import CaretRightFilled from "@ant-design/icons/es/icons/CaretRightFilled"
+import MutedOutlined from "@ant-design/icons/es/icons/MutedOutlined"
+import PauseCircleFilled from "@ant-design/icons/es/icons/PauseCircleFilled"
 import PauseOutlined from "@ant-design/icons/es/icons/PauseOutlined"
-import QuestionCircleOutlined from "@ant-design/icons/es/icons/QuestionCircleOutlined"
-import { Button, Checkbox, Popover, Statistic } from "antd"
+import PlayCircleOutlined from "@ant-design/icons/es/icons/PlayCircleOutlined"
+import SoundOutlined from "@ant-design/icons/es/icons/SoundOutlined"
+import { Button, Checkbox, Statistic } from "antd"
 import { useState } from "react"
 
 import {
@@ -36,7 +39,10 @@ export function StudySession({
 }) {
   const [minutes, setMinutes] = useState<number | null>(30)
   const [includeBreaks, setIncludeBreaks] = useState(true)
-  const [helpOpen, setHelpOpen] = useState(false)
+  const pauseVideo = state.pauseVideo ?? true
+  const sounds = state.sessionSounds ?? true
+  const VideoIcon = pauseVideo ? PauseCircleFilled : PlayCircleOutlined
+  const SoundIcon = sounds ? SoundOutlined : MutedOutlined
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
   const validMinutes =
@@ -64,40 +70,36 @@ export function StudySession({
           <h2 id="session-title" aria-live="polite">
             {label}
           </h2>
-          <Popover
-            trigger="click"
-            placement="bottom"
-            open={helpOpen}
-            onOpenChange={setHelpOpen}
-            content={
-              <dl className="session-option-help">
-                <dt>Descansos</dt>
-                <dd>
-                  Desde {minimumBreakSession} min, al marcar esta opción la
-                  sesión incluye descansos de {breakMinutes} min. Desmárcala
-                  para trabajar de corrido.
-                </dd>
-                <dt>Pausar video</dt>
-                <dd>
-                  Pausa el video de YouTube al empezar un descanso o al terminar
-                  la sesión.
-                </dd>
-                <dt>Avisos sonoros</dt>
-                <dd>
-                  Suena al empezar y terminar cada descanso y al finalizar la
-                  sesión.
-                </dd>
-              </dl>
-            }>
+          <div className="session-option-toggles">
             <Button
+              className="session-option-toggle"
               type="text"
-              shape="circle"
-              size="small"
-              icon={<QuestionCircleOutlined />}
-              aria-label="Ayuda sobre las opciones de sesión"
-              aria-expanded={helpOpen}
-            />
-          </Popover>
+              htmlType="button"
+              aria-label="Pausar video automáticamente"
+              aria-pressed={pauseVideo}
+              title={
+                pauseVideo
+                  ? "Pausa automática activada: detiene el video al descansar o finalizar"
+                  : "Pausa automática desactivada: el video sigue reproduciéndose"
+              }
+              onClick={() => save(() => setPauseVideo(!pauseVideo))}>
+              <VideoIcon key={String(pauseVideo)} aria-hidden="true" />
+            </Button>
+            <Button
+              className="session-option-toggle"
+              type="text"
+              htmlType="button"
+              aria-label="Avisos sonoros"
+              aria-pressed={sounds}
+              title={
+                sounds
+                  ? "Avisos sonoros activados"
+                  : "Avisos sonoros desactivados"
+              }
+              onClick={() => save(() => setSessionSounds(!sounds))}>
+              <SoundIcon key={String(sounds)} aria-hidden="true" />
+            </Button>
+          </div>
         </div>
         {active ? (
           <>
@@ -204,20 +206,6 @@ export function StudySession({
               Descansos
             </Checkbox>
           )}
-          <Checkbox
-            checked={state.pauseVideo ?? true}
-            onChange={(event) =>
-              save(() => setPauseVideo(event.target.checked))
-            }>
-            Pausar video
-          </Checkbox>
-          <Checkbox
-            checked={state.sessionSounds ?? true}
-            onChange={(event) =>
-              save(() => setSessionSounds(event.target.checked))
-            }>
-            Avisos sonoros
-          </Checkbox>
         </div>
         {!active && (
           <Button
