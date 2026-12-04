@@ -5,6 +5,59 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
+.popup-tabs > .ant-tabs-nav .ant-tabs-tab {
+  padding-block: 12px;
+  font-size: 13px;
+}
+.popup-tabs > .ant-tabs-nav .ant-tabs-extra-content {
+  margin-inline-start: 12px;
+}
+.popup-identity {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 154px;
+  height: 46px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.popup-identity h1 {
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+  color: #533587;
+}
+.session-indicator {
+  display: inline-flex;
+  color: #6141b8;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.session-indicator[data-phase="break"] {
+  color: #25634f;
+}
+.session-indicator[data-phase="paused"] {
+  color: #84601d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .session-indicator {
+    transition: color 200ms ease-out;
+  }
+  .session-indicator > .anticon {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+  }
+  @starting-style {
+    .session-indicator > .anticon {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+}
 .collection-name {
   flex: 1;
   min-width: 0;

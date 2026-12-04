@@ -1,3 +1,6 @@
+import CoffeeOutlined from "@ant-design/icons/es/icons/CoffeeOutlined"
+import FireOutlined from "@ant-design/icons/es/icons/FireOutlined"
+import MehOutlined from "@ant-design/icons/es/icons/MehOutlined"
 import { ConfigProvider, Switch, Tabs } from "antd"
 import { useEffect, useRef, useState } from "react"
 
@@ -52,6 +55,12 @@ function IndexPopup() {
   }, [state?.session?.endsAt, tab])
   const timing = getSessionTiming(state?.session, now)
   const expired = !!timing?.finished
+  const SessionIcon =
+    timing?.phase === "paused"
+      ? MehOutlined
+      : timing?.phase === "break"
+        ? CoffeeOutlined
+        : FireOutlined
   const suggestedBySession = isConcentrating(state?.session, now)
   const inCollection =
     view === "rules"
@@ -238,9 +247,6 @@ function IndexPopup() {
   )
   const sessionPanel = (
     <>
-      <h1 ref={sessionHeading} tabIndex={-1}>
-        Distraut YT
-      </h1>
       {feedback}
       {state && (
         <fieldset disabled={busy} aria-busy={busy}>
@@ -423,17 +429,28 @@ function IndexPopup() {
     <ConfigProvider theme={popupTheme}>
       <main
         className={`popup ${tab === "filters" && inCollection ? "popup-collection" : ""}`}>
-        {tab !== "session" && timing && !expired && (
-          <div className="session-summary" data-phase={timing.phase}>
-            <span role="status">{sessionPhaseLabels[timing.phase]}</span>
-            <time role="timer" aria-label="Tiempo restante">
-              {new Date(timing.remaining).toISOString().slice(11, 19)}
-            </time>
-          </div>
-        )}
         <Tabs
+          className="popup-tabs"
           activeKey={tab}
           onChange={setTab}
+          tabBarGutter={16}
+          tabBarExtraContent={
+            <div className="popup-identity">
+              {timing && !expired && (
+                <span
+                  className="session-indicator"
+                  data-phase={timing.phase}
+                  role="img"
+                  aria-label={sessionPhaseLabels[timing.phase]}
+                  title={sessionPhaseLabels[timing.phase]}>
+                  <SessionIcon key={timing.phase} aria-hidden="true" />
+                </span>
+              )}
+              <h1 ref={sessionHeading} tabIndex={-1}>
+                Distraut
+              </h1>
+            </div>
+          }
           items={[
             { key: "session", label: "Sesión", children: sessionPanel },
             { key: "filters", label: "Filtros", children: filterPanel },
