@@ -180,24 +180,24 @@ export function StudySession({
             <Button onClick={() => save(endStudySession)}>Finalizar</Button>
           </div>
         )}
-        <div className="session-options">
-          {!active && (
+        {!active && (
+          <div className="session-options">
             <Checkbox
               checked={allowBreaks && includeBreaks}
               disabled={!allowBreaks}
               onChange={(event) => setIncludeBreaks(event.target.checked)}>
               Descansos
             </Checkbox>
-          )}
-          <Checkbox
-            checked={pauseVideo}
-            title="También pausa el video al comenzar un descanso"
-            onChange={(event) =>
-              save(() => setPauseVideo(event.target.checked))
-            }>
-            Pausar video al terminar
-          </Checkbox>
-        </div>
+            <Checkbox
+              checked={pauseVideo}
+              title="También pausa el video al comenzar un descanso"
+              onChange={(event) =>
+                save(() => setPauseVideo(event.target.checked))
+              }>
+              Pausar video al terminar
+            </Checkbox>
+          </div>
+        )}
         {!active && (
           <Button
             block
