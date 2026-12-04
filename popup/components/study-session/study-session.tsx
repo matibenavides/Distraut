@@ -1,8 +1,6 @@
 import CaretRightFilled from "@ant-design/icons/es/icons/CaretRightFilled"
 import MutedOutlined from "@ant-design/icons/es/icons/MutedOutlined"
-import PauseCircleFilled from "@ant-design/icons/es/icons/PauseCircleFilled"
 import PauseOutlined from "@ant-design/icons/es/icons/PauseOutlined"
-import PlayCircleOutlined from "@ant-design/icons/es/icons/PlayCircleOutlined"
 import SoundOutlined from "@ant-design/icons/es/icons/SoundOutlined"
 import { Button, Checkbox, Statistic } from "antd"
 import { useState } from "react"
@@ -41,7 +39,6 @@ export function StudySession({
   const [includeBreaks, setIncludeBreaks] = useState(true)
   const pauseVideo = state.pauseVideo ?? true
   const sounds = state.sessionSounds ?? true
-  const VideoIcon = pauseVideo ? PauseCircleFilled : PlayCircleOutlined
   const SoundIcon = sounds ? SoundOutlined : MutedOutlined
   const timing = getSessionTiming(state.session, now)
   const active = timing && !timing.finished
@@ -71,20 +68,6 @@ export function StudySession({
             {label}
           </h2>
           <div className="session-option-toggles">
-            <Button
-              className="session-option-toggle"
-              type="text"
-              htmlType="button"
-              aria-label="Pausar video automáticamente"
-              aria-pressed={pauseVideo}
-              title={
-                pauseVideo
-                  ? "Pausa automática activada: detiene el video al descansar o finalizar"
-                  : "Pausa automática desactivada: el video sigue reproduciéndose"
-              }
-              onClick={() => save(() => setPauseVideo(!pauseVideo))}>
-              <VideoIcon key={String(pauseVideo)} aria-hidden="true" />
-            </Button>
             <Button
               className="session-option-toggle"
               type="text"
@@ -206,6 +189,14 @@ export function StudySession({
               Descansos
             </Checkbox>
           )}
+          <Checkbox
+            checked={pauseVideo}
+            title="También pausa el video al comenzar un descanso"
+            onChange={(event) =>
+              save(() => setPauseVideo(event.target.checked))
+            }>
+            Pausar video al terminar
+          </Checkbox>
         </div>
         {!active && (
           <Button
