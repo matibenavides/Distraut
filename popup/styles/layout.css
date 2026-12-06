@@ -58,25 +58,6 @@
     }
   }
 }
-.collection-name {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.collection-name small {
-  font-weight: 400;
-}
-.collection-row {
-  padding: 7px 0;
-}
-.collection-list {
-  max-height: 310px;
-  overflow-y: auto;
-}
-.collection-list .collection-row {
-  border-bottom: 1px solid #e4dfeb;
-}
 .back {
   margin: 0 0 8px -6px;
 }
@@ -87,21 +68,6 @@
   margin: 0;
   font-size: 13px;
 }
-.popup-collection {
-  background: #eff8f3;
-  border-top: 5px solid #43846c;
-}
-.collection-context {
-  color: #2b5c48;
-  margin: 8px 0 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #c7dfd1;
-}
-.popup-collection h1 {
-  overflow-wrap: anywhere;
-  line-height: 1.2;
-}
-
 :is(.popup, .folder-index, .folder-content, .filter-chips) {
   --scrollbar-thumb: #9583ae;
   --scrollbar-track: transparent;

@@ -1,7 +1,11 @@
 import { useState } from "react"
 
 import { normalizeFilterValue, orderedCollections } from "../../../lib/filters"
-import { removeFilter, setFilterEnabled } from "../../../lib/storage"
+import {
+  removeCollection,
+  removeFilter,
+  setFilterEnabled
+} from "../../../lib/storage"
 import type { FilterType, StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
 
@@ -10,21 +14,24 @@ const individual = "individual"
 
 export function RuleLibrary({
   state,
-  initialOrigin,
   save
 }: {
   state: StoredState
-  initialOrigin: string
   save: Save
 }) {
-  const [origin, setOrigin] = useState(initialOrigin)
+  const [origin, setOrigin] = useState("")
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [type, setType] = useState<FilterType>("keyword")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(0)
   const groups = orderedCollections(state.collections)
-  const effectiveOrigin =
-    initialOrigin ||
-    (origin === individual || groups.some((g) => g.id === origin) ? origin : "")
+  const group = groups.find((item) => item.id === origin)
+  const effectiveOrigin = group?.id ?? (origin === individual ? individual : "")
+  function selectOrigin(id: string) {
+    setOrigin(id)
+    setPage(0)
+    setConfirmDelete(false)
+  }
   const inOrigin = state.filters.filter(
     (rule) =>
       !effectiveOrigin || (rule.collectionId ?? individual) === effectiveOrigin
@@ -39,16 +46,13 @@ export function RuleLibrary({
   const start = current * pageSize
   return (
     <section className="rule-library" aria-label="Buscar y gestionar filtros">
-      {!initialOrigin && (
-        <>
-          <label htmlFor="origin">Mostrar filtros de</label>
+      <label htmlFor="origin">Mostrar filtros de</label>
+      <div className="row">
+        <div className="library-origin">
           <select
             id="origin"
             value={effectiveOrigin}
-            onChange={(e) => {
-              setOrigin(e.target.value)
-              setPage(0)
-            }}>
+            onChange={(e) => selectOrigin(e.target.value)}>
             <option value="">Todas las colecciones e individuales</option>
             <option value={individual}>Filtros individuales</option>
             {groups.map((g) => (
@@ -57,7 +61,35 @@ export function RuleLibrary({
               </option>
             ))}
           </select>
-        </>
+          {group && (
+            <button
+              type="button"
+              aria-label={`Eliminar colección ${group.name}`}
+              title="Eliminar colección"
+              onClick={() => setConfirmDelete(true)}>
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+      {group && confirmDelete && (
+        <div className="row collection-removal">
+          <span role="status">
+            ¿Eliminar «{group.name}»{inOrigin.length ? " con sus filtros" : ""}?
+          </span>
+          <button onClick={() => setConfirmDelete(false)}>Cancelar</button>
+          <button
+            onClick={async () => {
+              if (
+                await save(() =>
+                  removeCollection(group.id, { onlyIfEmpty: !inOrigin.length })
+                )
+              )
+                selectOrigin("")
+            }}>
+            Eliminar
+          </button>
+        </div>
       )}
       <label htmlFor="saved-search">Buscar entre los filtros guardados</label>
       <input
@@ -80,7 +112,7 @@ export function RuleLibrary({
                 setType(kind)
                 setPage(0)
               }}>
-              {kind === "keyword" ? "Títulos" : "Canales"} ·{" "}
+              {kind === "keyword" ? "Palabras" : "Canales"} ·{" "}
               {inOrigin.filter((r) => r.type === kind).length}
             </button>
           ))}

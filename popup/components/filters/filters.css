@@ -178,10 +178,6 @@
 .folder-content .ant-btn {
   max-width: 100%;
 }
-.popup button.manage-folders {
-  margin-top: 6px;
-  font-size: 12px;
-}
 .filter-entry {
   display: flex;
   align-items: stretch;
@@ -279,19 +275,30 @@
   font-size: 20px;
   line-height: 1;
 }
-.filter-collection-manager {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid #bedbce;
-  border-radius: 14px;
-  background: #eff8f3;
+.collection-removal > span {
+  flex: 1;
+  overflow-wrap: anywhere;
 }
-.filter-collection-manager .create-form label {
-  margin-top: 0;
-  color: #265b43;
+.library-origin {
+  flex: 1;
+  min-width: 0;
+  position: relative;
 }
-.filter-collection-manager .collection-name {
-  color: #265b43;
+.library-origin:has(button) select {
+  padding-inline-end: 54px;
+  text-overflow: ellipsis;
+}
+.popup .library-origin button {
+  position: absolute;
+  inset-inline-end: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #625b70;
+  font-size: 18px;
+  line-height: 1;
 }
 .rule-library {
   border: 1px solid #d9d1e9;

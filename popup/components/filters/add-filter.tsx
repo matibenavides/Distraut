@@ -337,13 +337,13 @@ export function AddFilter({
   state,
   save,
   busy,
-  onSelectionCount,
+  onManage,
   actions
 }: {
   state: StoredState
   save: Save
   busy: boolean
-  onSelectionCount: (count: number) => void
+  onManage: () => void
   actions: ReactNode
 }) {
   const [marked, setMarked] = useState<Filter[]>([])
@@ -357,11 +357,6 @@ export function AddFilter({
     (rule) => origins.has(rule.id) && origins.get(rule.id) === rule.collectionId
   )
   const selectedIds = new Set(selected.map((rule) => rule.id))
-  useEffect(() => {
-    onSelectionCount(selected.length)
-  }, [selected.length, onSelectionCount])
-  useEffect(() => () => onSelectionCount(0), [onSelectionCount])
-
   useEffect(() => {
     if (notice && composer.current?.getClientRects().length)
       composer.current
@@ -524,6 +519,17 @@ export function AddFilter({
       <small className="feedback" role="status">
         {notice}
       </small>
+      <small className="selection-count" role="status">
+        {selected.length > 0 &&
+          `${selected.length} ${selected.length === 1 ? "filtro seleccionado" : "filtros seleccionados"}`}
+      </small>
+      <button className="filter-library-link" onClick={onManage}>
+        Gestionar filtros y colecciones{" "}
+        <span aria-label={`${state.filters.length} filtros guardados`}>
+          {state.filters.length}
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
     </div>
   )
 }
