@@ -135,22 +135,33 @@ export function RuleLibrary({
       <ul className="rules">
         {results.slice(start, start + pageSize).map((rule) => {
           const group = groups.find((g) => g.id === rule.collectionId)
+          const collectionPaused = group?.enabled === false
           return (
             <li key={rule.id} className="row">
               <div className="rule-name">
                 <strong>{rule.value}</strong>
                 <small>
                   {group?.name ?? "Individual"}
-                  {group && !group.enabled && " · En pausa"}
-                  {!rule.enabled && " · Filtro pausado"}
+                  {collectionPaused
+                    ? " · Colección en pausa"
+                    : !rule.enabled && " · Filtro pausado"}
                 </small>
               </div>
               <button
-                aria-label={`${rule.enabled ? "Pausar" : "Reanudar"} ${rule.value}`}
+                disabled={collectionPaused}
+                aria-label={
+                  collectionPaused
+                    ? `${rule.value} en pausa por la colección`
+                    : `${rule.enabled ? "Pausar" : "Reanudar"} ${rule.value}`
+                }
                 onClick={() =>
                   save(() => setFilterEnabled(rule.id, !rule.enabled))
                 }>
-                {rule.enabled ? "Pausar" : "Reanudar"}
+                {collectionPaused
+                  ? "En pausa"
+                  : rule.enabled
+                    ? "Pausar"
+                    : "Reanudar"}
               </button>
               <button
                 aria-label={`Quitar ${rule.value} de ${group?.name ?? "Individuales"}`}

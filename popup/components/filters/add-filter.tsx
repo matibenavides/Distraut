@@ -112,12 +112,13 @@ function FilterGroup({
   }
 
   function renderChip(rule: Filter, group?: FilterCollection) {
+    const paused = !rule.enabled || group?.enabled === false
     return (
       <li
         key={rule.id}
         className="filter-chip"
         data-selected={selected.has(rule.id)}
-        data-enabled={rule.enabled}>
+        data-enabled={!paused}>
         <button
           type="button"
           className="select-chip"
@@ -128,7 +129,7 @@ function FilterGroup({
           aria-pressed={selected.has(rule.id)}>
           {selected.has(rule.id) && <CheckOutlined aria-hidden="true" />}
           {rule.value}
-          {!rule.enabled && <span className="chip-paused"> · en pausa</span>}
+          {paused && <span className="chip-paused"> · en pausa</span>}
         </button>
         {removeButton(rule, group?.name)}
       </li>
