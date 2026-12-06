@@ -274,6 +274,10 @@ function FilterGroup({
                 key={id}
                 type="button"
                 aria-current={id === (active?.id ?? "") ? "true" : undefined}
+                data-enabled={group?.enabled}
+                aria-description={
+                  group?.enabled === false ? "Colección en pausa" : undefined
+                }
                 onClick={() => setActiveGroup(id)}
                 {...dropTarget(group, type)}>
                 <span>{group?.name ?? "Individuales"}</span>

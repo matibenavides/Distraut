@@ -146,6 +146,13 @@
   color: #412c66;
   box-shadow: inset 3px 0 #65449a;
 }
+.folder-index button[data-enabled="false"] {
+  background: #eee8df;
+  color: #635546;
+}
+.folder-index button[data-enabled="false"][aria-current="true"] {
+  background: #e7dfd2;
+}
 .folder-index .folder-count {
   flex: none;
   padding: 0 4px;
@@ -278,6 +285,11 @@
 .collection-removal > span {
   flex: 1;
   overflow-wrap: anywhere;
+}
+.popup button.collection-pause[aria-pressed="true"] {
+  background: #eee8df;
+  color: #635546;
+  box-shadow: inset 0 0 0 1px #c3b7a7;
 }
 .library-origin {
   flex: 1;

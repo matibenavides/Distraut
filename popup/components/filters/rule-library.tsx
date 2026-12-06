@@ -4,6 +4,7 @@ import { normalizeFilterValue, orderedCollections } from "../../../lib/filters"
 import {
   removeCollection,
   removeFilter,
+  setCollectionEnabled,
   setFilterEnabled
 } from "../../../lib/storage"
 import type { FilterType, StoredState } from "../../../types/filter"
@@ -71,6 +72,19 @@ export function RuleLibrary({
             </button>
           )}
         </div>
+        {group && (
+          <button
+            className="collection-pause"
+            type="button"
+            aria-label={`Pausar colección ${group.name}`}
+            aria-pressed={!group.enabled}
+            title={group.enabled ? "Pausar colección" : "Reanudar colección"}
+            onClick={() =>
+              save(() => setCollectionEnabled(group.id, !group.enabled))
+            }>
+            Pausar
+          </button>
+        )}
       </div>
       {group && confirmDelete && (
         <div className="row collection-removal">
