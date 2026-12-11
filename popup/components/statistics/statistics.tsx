@@ -190,7 +190,7 @@ export function StatisticsPanel({
             </Tooltip>
           ))}
         </div>
-        <p className="weekly-intro">Reproducción y concentración, día a día.</p>
+
         <div className="week-navigation">
           <Button
             type="text"
@@ -210,10 +210,10 @@ export function StatisticsPanel({
             ›
           </Button>
         </div>
-        <small className="chart-scale">
+        {/* <small className="chart-scale">
           Escala común: 5 h por día. La marca violeta aparece al alcanzar 3 h de
           concentración. El signo + indica tiempo por encima de la escala.
-        </small>
+        </small> */}
         {!hasActivity && (
           <p className="week-empty" role="status">
             Sin actividad esta semana. Reproduce un video o comienza una sesión.
@@ -244,10 +244,10 @@ export function StatisticsPanel({
           <small>Sin registro</small>
         )}
       </div>
-      <p className="statistics-note">
+      {/* <p className="statistics-note">
         YouTube suma el tiempo reproduciendo de cada pestaña, incluso en segundo
         plano. Concentración excluye pausas y descansos. Las fechas son locales.
-      </p>
+      </p> */}
     </div>
   )
 }

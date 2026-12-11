@@ -511,16 +511,7 @@ export function AddFilter({
           }
         ]}
       />
-      <details className="filter-intro">
-        <summary>Cómo agrupar etiquetas</summary>
-        <p>
-          Selecciona etiquetas y arrástralas a una carpeta para agruparlas. Para
-          sacarlas, suéltalas en Individuales. También puedes seleccionar
-          etiquetas, abrir «Nueva» y elegir «Crear y mover».{" "}
-          {(state.collections?.length ?? 0) > 1 &&
-            "Arrastra una carpeta sobre otra para intercambiar su posición."}
-        </p>
-      </details>
+
       <small className="feedback" role="status">
         {notice}
       </small>

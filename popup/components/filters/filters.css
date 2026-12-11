@@ -43,19 +43,7 @@
 .pager small {
   margin-right: auto;
 }
-.filter-intro {
-  font-size: 12px;
-  margin: 7px 2px 0;
-  color: #55486b;
-}
-.filter-intro summary {
-  cursor: pointer;
-  width: fit-content;
-  padding: 4px 0;
-}
-.filter-intro p {
-  margin: 2px 0 6px;
-}
+
 .filter-kind-tabs.ant-tabs > .ant-tabs-nav {
   margin: 0;
 }

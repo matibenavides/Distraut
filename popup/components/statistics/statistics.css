@@ -128,9 +128,7 @@
   position: absolute;
   bottom: 3px;
 }
-.chart-scale {
-  font-size: 11px;
-}
+
 .weekly-statistics .daily-detail {
   background: #f0eaf8;
   border-radius: 12px;
@@ -174,11 +172,11 @@
 .hidden-summary small {
   font-size: 11px;
 }
-.weekly-statistics .statistics-note {
+/* .weekly-statistics .statistics-note {
   font-size: 11px;
   line-height: 1.5;
   margin-top: 12px;
-}
+} */
 .week-empty {
   font-size: 12px;
 }
