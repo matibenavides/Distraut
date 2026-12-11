@@ -1,9 +1,6 @@
 .weekly-statistics {
   font-variant-numeric: tabular-nums;
 }
-.weekly-statistics h1 {
-  font-size: 23px;
-}
 .weekly-intro {
   margin-top: 4px;
   font-size: 13px;
@@ -137,6 +134,10 @@
 }
 .daily-detail h2 {
   font-size: 14px;
+  margin-inline-end: auto;
+}
+.daily-detail .ant-tag {
+  margin-inline-end: 0;
 }
 .daily-times {
   display: grid;

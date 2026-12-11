@@ -49,10 +49,6 @@ export function StatisticsPanel({
     })
   return (
     <div className="weekly-statistics">
-      <div className="row">
-        <h1>Tu semana</h1>
-        <Tag color="purple">Lun a dom</Tag>
-      </div>
       <div className="daily-detail" aria-live="polite">
         <div className="row">
           <h2>{focus === localDay(now) ? "Hoy" : dateLabel(focus)}</h2>
@@ -67,6 +63,7 @@ export function StatisticsPanel({
               Esta semana
             </Button>
           )}
+          <Tag color="purple">Lun a dom</Tag>
         </div>
         <div className="daily-times">
           <div>
