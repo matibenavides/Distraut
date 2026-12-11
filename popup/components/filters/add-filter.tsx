@@ -494,31 +494,33 @@ export function AddFilter({
   }
   return (
     <div className="filter-composer" ref={composer}>
-      <Tabs
-        className="filter-kind-tabs"
-        aria-label="Tipo de filtro"
-        tabBarExtraContent={actions}
-        items={[
-          {
-            key: "keyword",
-            label: "Palabras",
-            children: <FilterGroup type="keyword" {...controls} />
-          },
-          {
-            key: "channel",
-            label: "Canales",
-            children: <FilterGroup type="channel" {...controls} />
-          }
-        ]}
-      />
+      <div className="filter-composer-content">
+        <Tabs
+          className="filter-kind-tabs"
+          aria-label="Tipo de filtro"
+          tabBarExtraContent={actions}
+          items={[
+            {
+              key: "keyword",
+              label: "Palabras",
+              children: <FilterGroup type="keyword" {...controls} />
+            },
+            {
+              key: "channel",
+              label: "Canales",
+              children: <FilterGroup type="channel" {...controls} />
+            }
+          ]}
+        />
 
-      <small className="feedback" role="status">
-        {notice}
-      </small>
-      <small className="selection-count" role="status">
-        {selected.length > 0 &&
-          `${selected.length} ${selected.length === 1 ? "filtro seleccionado" : "filtros seleccionados"}`}
-      </small>
+        <small className="feedback" role="status">
+          {notice}
+        </small>
+        <small className="selection-count" role="status">
+          {selected.length > 0 &&
+            `${selected.length} ${selected.length === 1 ? "filtro seleccionado" : "filtros seleccionados"}`}
+        </small>
+      </div>
       <button className="filter-library-link" onClick={onManage}>
         Gestionar filtros y colecciones{" "}
         <span aria-label={`${state.filters.length} filtros guardados`}>

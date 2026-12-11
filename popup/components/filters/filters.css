@@ -239,6 +239,50 @@
   color: inherit;
   font-size: 18px;
 }
+/* Ant Design 6: body-holder -> body -> active content. */
+.popup-tabs:has(
+    > .ant-tabs-body-holder
+      > .ant-tabs-body
+      > .ant-tabs-content-active
+      .filter-workspace
+  ) {
+  height: 100%;
+}
+.popup-tabs:has(
+    > .ant-tabs-body-holder
+      > .ant-tabs-body
+      > .ant-tabs-content-active
+      .filter-workspace
+  )
+  > .ant-tabs-body-holder,
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body:has(> .ant-tabs-content-active .filter-workspace),
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body
+  > .ant-tabs-content-active:has(> fieldset > .filter-workspace),
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body
+  > .ant-tabs-content-active
+  > fieldset:has(> .filter-workspace),
+.filter-workspace,
+.filter-composer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.filter-composer-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.filter-composer > .filter-library-link {
+  flex-shrink: 0;
+}
 .filter-workspace {
   border: 0;
   padding: 0;
