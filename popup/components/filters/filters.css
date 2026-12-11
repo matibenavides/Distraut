@@ -81,13 +81,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
+  min-height: 32px;
   margin: 14px 0 5px;
 }
 .folder-toolbar h3 {
   margin: 0;
   font-size: 15px;
+  flex-shrink: 0;
 }
-.folder-toolbar .ant-btn {
+.folder-toolbar .new-collection-trigger {
+  flex-shrink: 0;
   color: var(--filter-accent);
   font-weight: 600;
 }
@@ -437,13 +441,16 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  margin: 4px 0 6px;
-  padding: 7px 8px;
-  background: #f2edf7;
-  border-radius: 8px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.collection-tab-form .ant-btn {
+  flex-shrink: 0;
 }
 .collection-tab-form input {
   flex: 1;
+  height: 32px;
   padding: 5px 8px;
   font-size: 13px;
 }

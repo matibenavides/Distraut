@@ -175,6 +175,72 @@ function FilterGroup({
       </form>
       <div className="folder-toolbar">
         <h3>Carpetas</h3>
+        {editingCollection && (
+          <form
+            className="collection-tab-form"
+            id={`collection-editor-${type}`}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault()
+                setCollectionName(null)
+                collectionTrigger.current?.focus()
+              }
+            }}
+            onSubmit={async (event) => {
+              event.preventDefault()
+              if (
+                await save(async () => {
+                  const next = await addCollection(
+                    collectionName,
+                    undefined,
+                    type
+                  )
+                  const created = next.collections?.find(
+                    (group) => group.name === collectionName.trim()
+                  )
+                  if (created) setActiveGroup(created.id)
+                  return next
+                })
+              ) {
+                setCollectionName(null)
+                setMessage(`Colección «${collectionName.trim()}» creada.`)
+              }
+            }}>
+            <input
+              autoFocus
+              required
+              aria-label="Nombre de la nueva colección"
+              placeholder={`Nombre (máx. ${MAX_COLLECTION_NAME_LENGTH})`}
+              title={`Máximo ${MAX_COLLECTION_NAME_LENGTH} caracteres`}
+              maxLength={MAX_COLLECTION_NAME_LENGTH}
+              value={collectionName}
+              onChange={(event) => {
+                setCollectionName(event.target.value)
+                setMessage("")
+              }}
+            />
+            <Button
+              size="small"
+              htmlType="submit"
+              type="primary"
+              aria-label="Crear colección"
+              title="Crear colección"
+              disabled={busy}>
+              Crear
+            </Button>
+            {selected.size > 0 && collectionName.trim() && (
+              <Button
+                size="small"
+                disabled={busy}
+                onClick={async () => {
+                  if (await createWithSelection(collectionName, type))
+                    setCollectionName(null)
+                }}>
+                Crear y mover
+              </Button>
+            )}
+          </form>
+        )}
         <Button
           ref={collectionTrigger}
           className="new-collection-trigger"
@@ -194,75 +260,9 @@ function FilterGroup({
             setMessage("")
             setCollectionName(editingCollection ? null : "")
           }}>
-          {editingCollection ? "Cerrar" : "Nueva"}
+          {!editingCollection && "Nueva"}
         </Button>
       </div>
-      {editingCollection && (
-        <form
-          className="collection-tab-form"
-          id={`collection-editor-${type}`}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault()
-              setCollectionName(null)
-              collectionTrigger.current?.focus()
-            }
-          }}
-          onSubmit={async (event) => {
-            event.preventDefault()
-            if (
-              await save(async () => {
-                const next = await addCollection(
-                  collectionName,
-                  undefined,
-                  type
-                )
-                const created = next.collections?.find(
-                  (group) => group.name === collectionName.trim()
-                )
-                if (created) setActiveGroup(created.id)
-                return next
-              })
-            ) {
-              setCollectionName(null)
-              setMessage(`Colección «${collectionName.trim()}» creada.`)
-            }
-          }}>
-          <input
-            autoFocus
-            required
-            aria-label="Nombre de la nueva colección"
-            placeholder={`Nombre (máx. ${MAX_COLLECTION_NAME_LENGTH})`}
-            title={`Máximo ${MAX_COLLECTION_NAME_LENGTH} caracteres`}
-            maxLength={MAX_COLLECTION_NAME_LENGTH}
-            value={collectionName}
-            onChange={(event) => {
-              setCollectionName(event.target.value)
-              setMessage("")
-            }}
-          />
-          <Button
-            size="small"
-            htmlType="submit"
-            type="primary"
-            aria-label="Crear colección"
-            title="Crear colección"
-            disabled={busy}>
-            Crear
-          </Button>
-          {selected.size > 0 && collectionName.trim() && (
-            <Button
-              size="small"
-              disabled={busy}
-              onClick={async () => {
-                if (await createWithSelection(collectionName, type))
-                  setCollectionName(null)
-              }}>
-              Crear y mover
-            </Button>
-          )}
-        </form>
-      )}
       <div className="folder-browser">
         <nav
           className="folder-index"
