@@ -44,6 +44,7 @@ function configureStatistics(statisticsId?: string | null) {
   if (!statisticsId) return
 
   stopPlayback = observePlayback(document, async (start, end) => {
+    if (!chrome.runtime?.id) return stopProcessing()
     const result = await chrome.runtime.sendMessage({
       type: "record-playback",
       statisticsId,
@@ -66,6 +67,7 @@ function configureStatistics(statisticsId?: string | null) {
 }
 
 function applyFilters(state: StoredState): void {
+  if (!chrome.runtime?.id) return stopProcessing()
   const hidden = applyVideoFilters(document, state)
   recordHidden?.(hidden).catch((error) =>
     console.error("Distraut: no se pudieron guardar las estadísticas.", error)
@@ -73,7 +75,7 @@ function applyFilters(state: StoredState): void {
 }
 
 function receiveState(state: StoredState): void {
-  if (!state.privacy) return stopProcessing()
+  if (!state.privacy || !chrome.runtime?.id) return stopProcessing()
   sessionNotice ??= createSessionNotice(document)
   stopVideos ??= observeVideoChanges(document, () => {
     if (currentState) applyFilters(currentState)
