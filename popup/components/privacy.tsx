@@ -71,9 +71,8 @@ export function About({ onBack }: { onBack: () => void }) {
       <section>
         <h2>Privacidad</h2>
         <p>
-          Distraut compara los títulos y nombres de canales con tus filtros.
-          Cuando pides sugerencias, revisa los videos de la página sin guardar
-          tu historial.
+          Distraut compara títulos y canales con tus filtros. Si pides
+          sugerencias, revisa la página sin guardar tu historial.
         </p>
         <strong>Qué se guarda en este navegador</strong>
         <p>
@@ -82,11 +81,18 @@ export function About({ onBack }: { onBack: () => void }) {
         </p>
         <strong>Si activas las estadísticas</strong>
         <p>
-          Distraut suma cada día el tiempo de reproducción y de concentración.
-          También cuenta por semana los videos y Shorts que oculta. Los totales
-          se guardan cifrados hasta 12 meses. Puedes borrarlos en Estadísticas.
+          Distraut suma a diario el tiempo de reproducción y concentración.
+          Cuenta por semana los videos y Shorts ocultos. Guarda los totales
+          cifrados hasta 12 meses. Puedes borrarlos en Estadísticas.
         </p>
         <p>Distraut no envía estos datos a servidores ni a terceros.</p>
+        <a
+          className="policy-link"
+          href="https://matibenavides.github.io/Distraut/"
+          target="_blank"
+          rel="noopener noreferrer">
+          Política de privacidad completa <span aria-hidden="true">↗</span>
+        </a>
       </section>
     </div>
   )

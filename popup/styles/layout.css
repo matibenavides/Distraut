@@ -203,8 +203,16 @@
   margin-top: 12px;
   padding-top: 10px;
 }
-.about section p:last-child {
-  margin-bottom: 0;
+.about section p:last-of-type {
+  margin-bottom: 6px;
+}
+.policy-link {
+  display: inline-block;
+  padding-block: 2px;
+  color: #553499;
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 .activation .ant-btn {
   min-height: 37px;
