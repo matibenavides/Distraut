@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Qué lee Distraut en YouTube, qué datos guarda en tu navegador y cómo puedes controlar o borrar las estadísticas." />
+    <title>Política de privacidad · Distraut</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #282038;
+        --muted: #605870;
+        --purple: #553499;
+        --line: #e4dfed;
+        font:
+          100%/1.65 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: #fcfbff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font: inherit;
+        margin: 0;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1060px;
+        margin: auto;
+        padding-inline: clamp(20px, 5vw, 64px);
+      }
+      header,
+      footer,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding-block: 24px;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+      .brand {
+        font-size: 1.55rem;
+        font-weight: 760;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--purple);
+      }
+      .intro {
+        padding-block: clamp(32px, 6vw, 68px) 34px;
+        border-block: 1px solid var(--line);
+      }
+      h1,
+      h2 {
+        margin: 0;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 5.4vw, 3.65rem);
+      }
+      h2 {
+        font-size: clamp(1.4rem, 3vw, 1.7rem);
+      }
+      p,
+      li,
+      dd {
+        color: #494057;
+      }
+      p {
+        margin: 0.85em 0 0;
+      }
+      .intro p {
+        font-size: 1.12rem;
+        max-width: 64ch;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: clamp(40px, 6vw, 80px);
+      }
+      nav {
+        position: sticky;
+        top: 12px;
+        align-self: start;
+        padding-block: 34px;
+      }
+      nav strong {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      nav ol {
+        padding-left: 1.3rem;
+        margin: 0.7rem 0 0;
+        font-size: 0.94rem;
+      }
+      nav li {
+        padding-block: 0.28em;
+      }
+      nav li::marker {
+        color: #74668a;
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: var(--purple);
+        text-underline-offset: 0.22em;
+      }
+      nav a {
+        text-decoration: none;
+      }
+      a:hover,
+      nav a:hover {
+        color: #381a76;
+        text-decoration: underline;
+      }
+      a:focus-visible {
+        outline: 3px solid #6547ac;
+        outline-offset: 3px;
+        border-radius: 3px;
+      }
+      section {
+        padding: 34px 0;
+      }
+      section + section,
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      section:target h2 {
+        color: var(--purple);
+      }
+      ul {
+        padding-left: 1.3rem;
+        margin-bottom: 0;
+      }
+      li + li {
+        margin-top: 0.45em;
+      }
+      li::marker {
+        color: var(--purple);
+      }
+      dl {
+        margin-bottom: 0;
+      }
+      dt {
+        font-weight: 670;
+        color: var(--ink);
+      }
+      dd {
+        margin: 0.2em 0 0;
+      }
+      dd + dt {
+        margin-top: 1em;
+      }
+      .note {
+        background: #e9f7f2;
+        border-left: 4px solid #32836b;
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        color: #204e42;
+        margin-top: 20px;
+      }
+      footer {
+        padding-bottom: 42px;
+      }
+      @media (max-width: 760px) {
+        .layout {
+          display: block;
+        }
+        nav {
+          position: static;
+          padding: 22px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        nav ol {
+          columns: 2;
+          column-gap: 2rem;
+        }
+        nav li {
+          break-inside: avoid;
+          margin: 0;
+        }
+        section {
+          padding-block: 26px;
+        }
+      }
+      @media (max-width: 480px) {
+        nav ol {
+          columns: 1;
+        }
+      }
+      @media print {
+        :root {
+          background: white;
+          font-size: 11pt;
+        }
+        .layout {
+          display: block;
+        }
+        nav,
+        footer a {
+          display: none;
+        }
+        header,
+        main,
+        footer {
+          padding-inline: 0;
+        }
+        section,
+        .intro {
+          padding-block: 14px;
+        }
+        h2,
+        dt {
+          break-after: avoid;
+        }
+        p,
+        li,
+        dd {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body id="inicio">
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+          <rect width="34" height="34" rx="10" fill="#5b3ca4" />
+          <path
+            d="M10 8h6a9 9 0 0 1 0 18h-6Z"
+            fill="none"
+            stroke="white"
+            stroke-width="3.4"
+            stroke-linejoin="round" />
+          <circle cx="16" cy="17" r="3" fill="#a0efcf" />
+        </svg>
+        Distraut
+      </div>
+      <span
+        >Actualizada el
+        <time datetime="2026-12-13">13 de diciembre de 2026</time></span
+      >
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Política de privacidad</h1>
+        <p>
+          Distraut te ayuda a filtrar videos y organizar sesiones de
+          concentración en YouTube. Tus filtros y estadísticas se quedan en tu
+          navegador. Puedes usar los filtros y el temporizador sin activar las
+          estadísticas.
+        </p>
+      </div>
+      <div class="layout">
+        <nav aria-label="Contenido de la política">
+          <strong>En esta página</strong>
+          <ol>
+            <li><a href="#lectura">Lectura en YouTube</a></li>
+            <li><a href="#datos">Datos guardados</a></li>
+            <li><a href="#estadisticas">Estadísticas</a></li>
+            <li><a href="#controles">Plazos y borrado</a></li>
+            <li><a href="#permisos">Permisos</a></li>
+            <li><a href="#terceros">Uso y terceros</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+          </ol>
+        </nav>
+        <article aria-label="Privacidad en Distraut">
+          <section id="lectura">
+            <h2>Qué lee Distraut en YouTube</h2>
+            <p>
+              Puedes preparar filtros y configurar el reloj antes de activar
+              Distraut. Al pulsar <strong>Activar Distraut</strong>, permites
+              que la extensión lea en tu navegador los títulos y nombres de
+              canales de las tarjetas de YouTube para aplicar tus filtros.
+            </p>
+            <p>
+              Si pides sugerencias, Distraut revisa los videos que aparecen en
+              la página y te propone palabras, frases y canales. Tú eliges
+              cuáles guardar.
+            </p>
+            <p>
+              Para evitar duplicados al sugerir filtros o contar contenido
+              ocultado, Distraut usa temporalmente enlaces y códigos que
+              distinguen los videos y Shorts. Estos códigos se manejan en
+              memoria. La extensión no guarda una lista de videos vistos,
+              enlaces visitados ni títulos analizados.
+            </p>
+          </section>
+          <section id="datos">
+            <h2>Qué queda en tu navegador</h2>
+            <dl>
+              <dt>Filtros y colecciones</dt>
+              <dd>
+                Las palabras, los canales, los nombres de colecciones y las
+                reglas que guardas o importas, junto con su estado de
+                activación.
+              </dd>
+              <dt>Preferencias y sesión</dt>
+              <dd>
+                Tus opciones de filtrado, pausas y sonidos, tus decisiones de
+                activación y los horarios del temporizador. Así la sesión puede
+                continuar aunque cierres la ventana de Distraut.
+              </dd>
+            </dl>
+            <p>
+              Estos datos se guardan en el perfil local de Chrome. Distraut no
+              los sincroniza entre dispositivos. Si exportas una colección, se
+              descarga un archivo con sus filtros y ajustes, sin estadísticas.
+              Tú decides dónde guardarlo y con quién compartirlo.
+            </p>
+          </section>
+          <section id="estadisticas">
+            <h2>Estadísticas opcionales</h2>
+            <p>
+              El registro empieza solo cuando eliges
+              <strong>Activar estadísticas</strong>. A partir de entonces,
+              Distraut guarda tres tipos de totales.
+            </p>
+            <ul>
+              <li>
+                <strong>Reproducción diaria.</strong> El tiempo que se
+                reproducen videos en YouTube, incluso en segundo plano y fuera
+                de tus sesiones. Cada pestaña suma por separado. Si dos
+                reproducen a la vez, se suman ambos tiempos.
+              </li>
+              <li>
+                <strong>Concentración diaria.</strong> El tiempo de tus
+                sesiones, descontando las pausas y los descansos.
+              </li>
+              <li>
+                <strong>Contenido ocultado por semana.</strong> La cantidad de
+                videos y Shorts que oculta la extensión, agrupada de lunes a
+                domingo.
+              </li>
+            </ul>
+            <p>
+              Distraut cifra estos totales con AES-GCM y guarda la clave por
+              separado en el mismo perfil del navegador. Los filtros,
+              preferencias y datos del temporizador quedan fuera de ese cifrado.
+              Quien tenga acceso a tu perfil abierto podría consultar tus datos
+              desde la extensión.
+            </p>
+          </section>
+          <section id="controles">
+            <h2>Cuánto tiempo se guardan y cómo borrarlos</h2>
+            <p>
+              Los totales se conservan <strong>hasta 12 meses</strong> según la
+              fecha local. Cada semana de contenido ocultado se elimina completa
+              cuando vence su lunes. Por eso algunos conteos pueden desaparecer
+              hasta seis días antes. Los tiempos diarios se eliminan por
+              separado.
+            </p>
+            <p>
+              La limpieza se programa para cada medianoche. Si Chrome está
+              cerrado, se completa al volver a abrirlo. Al actualizar desde
+              versiones anteriores, Distraut conserva los datos con fecha
+              vigente y descarta los totales sin fecha. La actualización no
+              activa el registro por sí sola.
+            </p>
+            <dl>
+              <dt>Para detener el registro</dt>
+              <dd>
+                En Estadísticas, abre <strong>Ajustar registro</strong> y elige
+                <strong>Desactivar estadísticas</strong>. Las cifras anteriores
+                siguen disponibles hasta que caduquen o las borres. Si vuelves a
+                activar el registro, el tiempo que pasó mientras estaba apagado
+                queda fuera.
+              </dd>
+              <dt>Para borrar tus estadísticas</dt>
+              <dd>
+                En Estadísticas, entra en <strong>Ajustar registro</strong> o,
+                si está apagado, en <strong>Activar registro</strong>. Elige
+                <strong>Eliminar estadísticas</strong> y confirma. Puedes entrar
+                en esta vista sin volver a activar la medición.
+              </dd>
+            </dl>
+            <p class="note">
+              Borrar los totales conserva tus filtros, colecciones, sesión y
+              preferencias. Si dejas el registro activo, las estadísticas
+              vuelven a sumar desde ese momento.
+            </p>
+            <p>
+              Tus filtros y preferencias permanecen hasta que los cambies, los
+              elimines o desinstales Distraut. Puedes editar y eliminar reglas
+              desde Filtros. Los archivos exportados quedan fuera de la
+              extensión y se borran por separado.
+            </p>
+          </section>
+          <section id="permisos">
+            <h2>Para qué sirven los permisos</h2>
+            <ul>
+              <li>
+                <strong>Acceso a www.youtube.com.</strong> Permite filtrar
+                tarjetas, ocultar sugerencias y Shorts, mostrar avisos y pausar
+                el reproductor si lo eliges. También permite detectar la
+                reproducción si activas las estadísticas.
+              </li>
+              <li>
+                <strong>Almacenamiento.</strong> Conserva las opciones, el
+                estado de la sesión y, si lo autorizas, los totales.
+              </li>
+              <li>
+                <strong>Alarmas.</strong> Programan los cambios de fase del
+                reloj y la limpieza de datos vencidos.
+              </li>
+              <li>
+                <strong>Notificaciones y audio en segundo plano.</strong>
+                Permiten avisarte cuando empieza o termina un descanso o
+                finaliza una sesión, incluso con la ventana de Distraut cerrada.
+              </li>
+            </ul>
+          </section>
+          <section id="terceros">
+            <h2>Uso de los datos y terceros</h2>
+            <p>
+              Distraut procesa los datos de la extensión en tu navegador. No los
+              envía al desarrollador ni a terceros, no los vende y no los
+              utiliza para publicidad. No necesitas una cuenta de Distraut.
+            </p>
+            <p>
+              Distraut limita el uso de los datos al funcionamiento de las
+              opciones descritas en esta política y cumple las restricciones de
+              <a
+                href="https://developer.chrome.com/docs/webstore/program-policies/limited-use"
+                rel="noreferrer"
+                >uso limitado de datos de Chrome Web Store</a
+              >.
+            </p>
+            <p>
+              Si visitas la versión pública de esta página, GitHub Pages
+              registra tu dirección IP por motivos de seguridad, según su
+              <a
+                href="https://docs.github.com/es/pages/getting-started-with-github-pages/what-is-github-pages"
+                rel="noreferrer"
+                >documentación de alojamiento</a
+              >. La página no incluye herramientas de seguimiento. Distraut no
+              adjunta tus filtros ni tus estadísticas al abrirla.
+            </p>
+          </section>
+          <section id="contacto">
+            <h2>Contacto y cambios</h2>
+            <p>
+              El responsable de Distraut es Matías Benavides. Puedes consultar
+              su perfil público en
+              <a href="https://github.com/matibenavides" rel="noreferrer"
+                >GitHub · @matibenavides</a
+              >. Evita publicar datos personales o archivos de filtros en
+              espacios públicos.
+            </p>
+            <p>
+              Si cambia el tratamiento de datos, actualizaremos esta política y
+              su fecha. Los cambios que requieran una nueva autorización se
+              comunicarán en la extensión antes de aplicarlos.
+            </p>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <span>Distraut · Privacidad</span><a href="#inicio">Volver arriba ↑</a>
+    </footer>
+  </body>
+</html>
