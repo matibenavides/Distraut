@@ -1,24 +1,14 @@
 import { observeSessionAlarms } from "./lib/session-alarm"
-import {
-  initializeHiddenCounts,
-  recordHiddenCounts,
-  recordPlayback
-} from "./lib/storage"
+import { recordHiddenCounts, recordPlayback } from "./lib/storage"
 
 observeSessionAlarms()
-
-chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === "install" || reason === "update") {
-    void initializeHiddenCounts().catch((error) =>
-      console.error("Distraut: no se pudo iniciar el recuento semanal.", error)
-    )
-  }
-})
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type !== "record-hidden" && message?.type !== "record-playback")
     return
   if (
+    typeof message.statisticsId !== "string" ||
+    !message.statisticsId ||
     sender.id !== chrome.runtime.id ||
     !sender.url?.startsWith("https://www.youtube.com/")
   ) {
@@ -27,8 +17,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }
   const operation =
     message.type === "record-playback"
-      ? recordPlayback(message.start, message.end)
-      : recordHiddenCounts(message.videos, message.shorts)
+      ? recordPlayback(message.statisticsId, message.start, message.end)
+      : recordHiddenCounts(message.statisticsId, message.videos, message.shorts)
   operation.then(
     () => respond({ ok: true }),
     (error) =>

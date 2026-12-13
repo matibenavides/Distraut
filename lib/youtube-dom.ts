@@ -74,6 +74,7 @@ export function applyVideoFilters(
         panel.matches("ytd-watch-next-secondary-results-renderer")
     )
   }
+  if (!state.privacy?.statisticsId) return []
   const hidden = new Map<string, HiddenContent>()
   for (const link of root.querySelectorAll(
     '.distraut-hidden a[href^="/watch?v="], .distraut-shorts-hidden a[href^="/shorts/"], .distraut-suggested-hidden a[href^="/watch?v="], .distraut-suggested-hidden a[href^="/shorts/"]'

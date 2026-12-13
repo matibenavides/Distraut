@@ -62,6 +62,7 @@ async function playSound(pending: SessionBoundary) {
 
 async function reconcile() {
   const state = await getStoredState()
+  if (!state.privacy) return
   const stored = await chrome.storage.session.get(alarmName)
   const pending: SessionBoundary | undefined = stored[alarmName]
   const { next, phase } = sessionTransitionPlan(state, pending)

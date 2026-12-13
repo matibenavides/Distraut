@@ -55,6 +55,11 @@ function parseStoredState(stored: unknown): StoredState {
   }
 
   const state = stored as StoredState
+  if (state.privacy !== undefined) {
+    const id = state.privacy?.statisticsId
+    if (id !== null && (typeof id !== "string" || !id.trim()))
+      throw new Error("La preferencia de privacidad no es válida.")
+  }
   if (state.statistics !== undefined) {
     const stats = state.statistics
     const count = (n: unknown) =>
@@ -195,10 +200,18 @@ function isFilter(value: unknown): value is Filter {
 }
 
 function updateState(
-  change: (state: StoredState) => StoredState
+  change: (state: StoredState) => StoredState,
+  statisticsId?: string
 ): Promise<StoredState> {
   return navigator.locks.request(STORAGE_KEY, async () => {
-    const state = change(settleStudyTime(await getStoredState()))
+    const saved = await getStoredState()
+    // Check under the same lock as the write, even after another opt-in.
+    if (
+      statisticsId !== undefined &&
+      statisticsId !== saved.privacy?.statisticsId
+    )
+      return saved
+    const state = change(settleStudyTime(saved))
     await chrome.storage.local.set({ [STORAGE_KEY]: state })
     return state
   })
@@ -266,15 +279,31 @@ export function setSuggestedHidden(
   return updateState((state) => ({ ...state, hideSuggested }))
 }
 
-export function initializeHiddenCounts(now = Date.now()) {
+export function savePrivacyChoice(measure: boolean, now = Date.now()) {
   return updateState((state) => {
+    if (state.privacy && Boolean(state.privacy.statisticsId) === measure)
+      return state
+    const privacy = { statisticsId: measure ? crypto.randomUUID() : null }
+    if (!measure) return { ...state, privacy }
+
     const statistics = state.statistics ?? {
       videos: 0,
       shorts: 0,
       studyByDay: {}
     }
+    const session = state.session
     return {
       ...state,
+      privacy,
+      ...(session && {
+        session: {
+          ...session,
+          accountedThrough: Math.min(
+            session.endsAt,
+            Math.max(session.startedAt, now)
+          )
+        }
+      }),
       statistics: {
         ...statistics,
         hidden: statistics.hidden ?? { firstDay: localDay(now), byWeek: {} }
@@ -284,11 +313,15 @@ export function initializeHiddenCounts(now = Date.now()) {
 }
 
 export function recordHiddenCounts(
+  statisticsId: string,
   videos: number,
   shorts: number,
   now = Date.now()
 ) {
-  if (![videos, shorts].every((n) => Number.isSafeInteger(n) && n >= 0))
+  if (
+    !statisticsId ||
+    ![videos, shorts].every((n) => Number.isSafeInteger(n) && n >= 0)
+  )
     return Promise.reject(new Error("Recuento de ocultaciones inválido."))
   const week = weekDays(now)[0]
   const day = localDay(now)
@@ -319,11 +352,16 @@ export function recordHiddenCounts(
         }
       }
     }
-  })
+  }, statisticsId)
 }
 
-export function recordPlayback(start: number, end: number) {
+export function recordPlayback(
+  statisticsId: string,
+  start: number,
+  end: number
+) {
   if (
+    !statisticsId ||
     ![start, end].every((n) => Number.isSafeInteger(n) && n >= 0) ||
     end <= start ||
     end - start > 86400000 ||
@@ -347,7 +385,7 @@ export function recordPlayback(start: number, end: number) {
         )
       }
     }
-  })
+  }, statisticsId)
 }
 
 export function setSessionSounds(sessionSounds: boolean) {

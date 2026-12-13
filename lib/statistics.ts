@@ -11,7 +11,7 @@ export function settleStudyTime(
   now = Date.now()
 ): StoredState {
   const session = state.session
-  if (!session) return state
+  if (!state.privacy?.statisticsId || !session) return state
   let cursor = session.accountedThrough ?? session.startedAt
   const until = Math.min(now, session.pausedAt ?? now, session.endsAt)
   if (cursor >= until) return state

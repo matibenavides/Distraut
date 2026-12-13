@@ -16,11 +16,13 @@ const studyReference = 3 * 60 * 60000
 export function StatisticsPanel({
   state,
   error,
-  now
+  now,
+  openPrivacy
 }: {
   state?: StoredState
   error: string
   now: number
+  openPrivacy: () => void
 }) {
   const [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState(localDay(now))
@@ -98,6 +100,17 @@ export function StatisticsPanel({
             <i className="study-dot" />
             Concentración
           </span>
+          <button
+            type="button"
+            className="privacy-link"
+            onClick={openPrivacy}
+            title={
+              state.privacy?.statisticsId
+                ? "Registro activado"
+                : "Registro desactivado"
+            }>
+            {state.privacy?.statisticsId ? "Privacidad" : "Activar registro"}
+          </button>
         </div>
         <div className="week-chart">
           {days.map((day, index) => (
@@ -213,7 +226,9 @@ export function StatisticsPanel({
         </small> */}
         {!hasActivity && (
           <p className="week-empty" role="status">
-            Sin actividad esta semana. Reproduce un video o comienza una sesión.
+            {state.privacy?.statisticsId
+              ? "Sin actividad esta semana. Reproduce un video o comienza una sesión."
+              : "Registro desactivado. Se conservan tus totales anteriores."}
           </p>
         )}
       </section>

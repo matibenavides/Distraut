@@ -114,3 +114,46 @@
     --scrollbar-track: Canvas;
   }
 }
+
+html:has(.privacy-intro),
+body:has(.privacy-intro) {
+  width: 400px;
+}
+.popup.privacy-intro {
+  height: auto;
+  min-height: 0;
+  scrollbar-gutter: auto;
+}
+.privacy-intro h1 {
+  font-size: 21px;
+  color: #533587;
+}
+.privacy-intro p,
+.statistics-privacy p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.data-details {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.data-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #624096;
+  font-weight: 600;
+}
+.privacy-option {
+  background: #f1ebfa;
+  padding: 14px;
+  margin: 14px 0 10px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.privacy-option p + strong {
+  display: block;
+  margin-top: 10px;
+}
+.privacy-actions {
+  margin-top: 16px;
+}

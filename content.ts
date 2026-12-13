@@ -16,7 +16,7 @@ export const config: PlasmoCSConfig = {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.id !== chrome.runtime.id) return
+  if (sender.id !== chrome.runtime.id || !currentState?.privacy) return
   if (message?.type === SCAN_YOUTUBE_FEED)
     respond(scanYouTubeFeed(document, currentState?.filters))
   if (message?.type === "show-session-transition" && !sender.tab) {
@@ -24,43 +24,62 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       currentState &&
       sessionTransitionPlan(currentState, message.boundary).phase
     respond({
-      shown: !!phase && sessionNotice.show(phase, currentState?.pauseVideo)
+      shown: !!phase && sessionNotice?.show(phase, currentState?.pauseVideo)
     })
   }
-})
-
-observePlayback(document, async (start, end) => {
-  const result = await chrome.runtime.sendMessage({
-    type: "record-playback",
-    start,
-    end
-  })
-  if (!result?.ok)
-    throw new Error(result?.error || "No se pudo guardar la reproducción.")
 })
 
 let stateChanged = false
 let currentState: StoredState | undefined
 let expiryTimer: ReturnType<typeof setTimeout> | undefined
-const sessionNotice = createSessionNotice(document)
-const recordHidden = createStatisticsRecorder(async (videos, shorts) => {
-  const result = await chrome.runtime.sendMessage({
-    type: "record-hidden",
-    videos,
-    shorts
+let stopVideos: (() => void) | undefined
+let stopPlayback: (() => void) | undefined
+let recordHidden: ReturnType<typeof createStatisticsRecorder> | undefined
+let sessionNotice: ReturnType<typeof createSessionNotice> | undefined
+
+function configureStatistics(statisticsId?: string | null) {
+  stopPlayback?.()
+  stopPlayback = undefined
+  recordHidden = undefined
+  if (!statisticsId) return
+
+  stopPlayback = observePlayback(document, async (start, end) => {
+    const result = await chrome.runtime.sendMessage({
+      type: "record-playback",
+      statisticsId,
+      start,
+      end
+    })
+    if (!result?.ok)
+      throw new Error(result?.error || "No se pudo guardar la reproducción.")
   })
-  if (!result?.ok)
-    throw new Error(result?.error || "No se pudo guardar el recuento.")
-})
+  recordHidden = createStatisticsRecorder(async (videos, shorts) => {
+    const result = await chrome.runtime.sendMessage({
+      type: "record-hidden",
+      statisticsId,
+      videos,
+      shorts
+    })
+    if (!result?.ok)
+      throw new Error(result?.error || "No se pudo guardar el recuento.")
+  })
+}
 
 function applyFilters(state: StoredState): void {
   const hidden = applyVideoFilters(document, state)
-  recordHidden(hidden).catch((error) =>
+  recordHidden?.(hidden).catch((error) =>
     console.error("Distraut: no se pudieron guardar las estadísticas.", error)
   )
 }
 
 function receiveState(state: StoredState): void {
+  if (!state.privacy) return stopProcessing()
+  sessionNotice ??= createSessionNotice(document)
+  stopVideos ??= observeVideoChanges(document, () => {
+    if (currentState) applyFilters(currentState)
+  })
+  if (state.privacy.statisticsId !== currentState?.privacy?.statisticsId)
+    configureStatistics(state.privacy.statisticsId)
   if (
     currentState?.session?.startedAt !== state.session?.startedAt ||
     currentState?.session?.endsAt !== state.session?.endsAt ||
@@ -86,15 +105,19 @@ document.addEventListener("visibilitychange", () => {
   if (currentState) receiveState(currentState)
 })
 
-observeVideoChanges(document, () => {
-  if (currentState) applyFilters(currentState)
-})
-
 function reportError(error: Error): void {
-  currentState = undefined
-  sessionNotice.clear()
-  clearTimeout(expiryTimer)
   console.error("Distraut: no se pudieron leer los filtros.", error)
+  stopProcessing()
+}
+
+function stopProcessing() {
+  if (!currentState) return
+  currentState = undefined
+  sessionNotice?.clear()
+  stopVideos?.()
+  stopVideos = undefined
+  configureStatistics()
+  clearTimeout(expiryTimer)
   document
     .querySelectorAll(
       ".distraut-hidden, .distraut-shorts-hidden, .distraut-suggested-hidden"

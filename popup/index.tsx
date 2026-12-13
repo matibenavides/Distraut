@@ -22,6 +22,7 @@ import { AddFilter } from "./components/filters/add-filter"
 import { CollectionJsonMenu } from "./components/filters/collection-json-menu"
 import { FeedSuggestions } from "./components/filters/feed-suggestions"
 import { RuleLibrary } from "./components/filters/rule-library"
+import { Privacy, StatisticsPrivacy } from "./components/privacy"
 import { StatisticsPanel } from "./components/statistics/statistics"
 import { StudySession } from "./components/study-session/study-session"
 import { popupTheme } from "./theme"
@@ -35,6 +36,7 @@ function IndexPopup() {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [managing, setManaging] = useState(false)
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
@@ -148,6 +150,10 @@ function IndexPopup() {
       ) : null}
     </>
   )
+  if (!state) return <main className="popup privacy-intro">{feedback}</main>
+  if (!state.privacy) return <Privacy busy={busy} error={error} save={save} />
+
+  const offerStatistics = !state.privacy.statisticsId && !state.statistics
   const sessionPanel = (
     <>
       {feedback}
@@ -262,7 +268,10 @@ function IndexPopup() {
         <Tabs
           className="popup-tabs"
           activeKey={tab}
-          onChange={setTab}
+          onChange={(next) => {
+            setPrivacyOpen(false)
+            setTab(next)
+          }}
           tabBarGutter={16}
           tabBarExtraContent={
             <div className="popup-identity">
@@ -287,9 +296,27 @@ function IndexPopup() {
             {
               key: "statistics",
               label: "Estadísticas",
-              children: (
-                <StatisticsPanel state={state} error={error} now={now} />
-              )
+              children:
+                offerStatistics || privacyOpen ? (
+                  <StatisticsPrivacy
+                    enabled={!!state.privacy.statisticsId}
+                    busy={busy}
+                    error={error}
+                    save={save}
+                    close={(saved) => {
+                      if (!saved && offerStatistics) setTab("session")
+                      setPrivacyOpen(false)
+                      setError("")
+                    }}
+                  />
+                ) : (
+                  <StatisticsPanel
+                    state={state}
+                    error={error}
+                    now={now}
+                    openPrivacy={() => setPrivacyOpen(true)}
+                  />
+                )
             }
           ]}
         />

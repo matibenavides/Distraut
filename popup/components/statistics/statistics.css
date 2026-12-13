@@ -28,6 +28,10 @@
   font-size: 12px;
   color: #625b70;
 }
+.chart-legend button.privacy-link {
+  margin-left: auto;
+  padding: 0 4px;
+}
 .chart-legend span {
   display: inline-flex;
   gap: 6px;

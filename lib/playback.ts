@@ -72,7 +72,9 @@ export function observePlayback(
     if (!active.size) since = undefined
   }, 15000)
   return () => {
-    stopPlayback()
+    // Discard the open interval when consent is withdrawn.
+    active.clear()
+    since = undefined
     clearInterval(timer)
     events.forEach((type) => document.removeEventListener(type, receive, true))
     document.removeEventListener("yt-navigate-start", stopPlayback)
