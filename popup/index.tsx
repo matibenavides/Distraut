@@ -1,7 +1,7 @@
 import CoffeeOutlined from "@ant-design/icons/es/icons/CoffeeOutlined"
 import FireOutlined from "@ant-design/icons/es/icons/FireOutlined"
 import MehOutlined from "@ant-design/icons/es/icons/MehOutlined"
-import { Button, ConfigProvider, Switch, Tabs } from "antd"
+import { ConfigProvider, Switch, Tabs } from "antd"
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -186,6 +186,7 @@ function IndexPopup() {
     requestAnimationFrame(() => aboutLink.current?.focus())
   }
   const offerStatistics = !state.privacy?.statisticsId && !state.statistics
+  const showRegistration = offerStatistics || privacyOpen
   const sessionPanel = (
     <>
       {feedback}
@@ -346,42 +347,33 @@ function IndexPopup() {
                   <div
                     hidden={aboutOpen}
                     className={aboutOpen ? undefined : "footer-layout"}>
-                    <div className="statistics-content">
-                      {offerStatistics || privacyOpen ? (
-                        <StatisticsPrivacy
-                          enabled={!!state.privacy?.statisticsId}
-                          onActivate={goToActivation}
-                          busy={busy}
-                          error={error}
-                          save={save}
-                          close={(saved) => {
-                            if (!saved && offerStatistics) setTab("session")
-                            setPrivacyOpen(false)
-                            setError("")
-                          }}
-                        />
-                      ) : (
+                    {!offerStatistics && (
+                      <div className="statistics-content" hidden={privacyOpen}>
                         <StatisticsPanel
                           state={state}
                           error={error}
                           now={now}
                           openPrivacy={() => setPrivacyOpen(true)}
                         />
-                      )}
-                    </div>
-                    <div className="statistics-footer">
-                      {state.statistics && (privacyOpen || offerStatistics) && (
-                        <DeleteStatistics busy={busy} save={save} />
-                      )}
-                      <Button
-                        ref={aboutLink}
-                        className="about-link"
-                        type="link"
-                        size="small"
-                        onClick={() => setAboutOpen(true)}>
-                        Acerca de
-                      </Button>
-                    </div>
+                      </div>
+                    )}
+                    {showRegistration && (
+                      <StatisticsPrivacy
+                        enabled={!!state.privacy?.statisticsId}
+                        hasStatistics={!!state.statistics}
+                        aboutLink={aboutLink}
+                        openAbout={() => setAboutOpen(true)}
+                        onActivate={goToActivation}
+                        busy={busy}
+                        error={error}
+                        save={save}
+                        close={(saved) => {
+                          if (!saved && offerStatistics) setTab("session")
+                          setPrivacyOpen(false)
+                          setError("")
+                        }}
+                      />
+                    )}
                   </div>
                 </>
               )

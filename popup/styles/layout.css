@@ -158,14 +158,26 @@
 }
 .statistics-footer {
   flex: none;
-  display: flex;
+  flex-wrap: wrap;
   margin-top: 8px;
 }
-.popup .about-link {
+.statistics-footer > :last-child {
   margin-inline-start: auto;
+}
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -6px 8px auto;
+  font-size: 13px;
+}
+.statistics-footer .clear-statistics {
+  margin-inline-start: -7px;
 }
 .popup .clear-statistics {
   color: #923e55;
+  padding-inline: 6px;
+  font-size: 12px;
 }
 .clear-dialog {
   width: 354px;
@@ -181,11 +193,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.popup .about-link,
-.popup .clear-statistics {
-  padding-inline: 8px;
-  font-size: 12px;
-}
 .activation {
   margin-top: 12px;
 }
@@ -195,42 +202,37 @@
   font-size: 13px;
   line-height: 1.45;
 }
-.activation p,
-.about p {
+.activation p {
   margin: 3px 0 12px;
-}
-.about section {
-  margin-top: 12px;
-  padding-top: 10px;
-}
-.about section p:last-of-type {
-  margin-bottom: 6px;
-}
-.policy-link {
-  display: inline-block;
-  padding-block: 2px;
-  color: #553499;
-  font-size: 13px;
-  font-weight: 600;
-  text-underline-offset: 3px;
 }
 .activation .ant-btn {
   min-height: 37px;
   font-weight: 600;
 }
-.privacy-actions small {
-  margin-bottom: 10px;
-}
 .privacy-option {
-  background: #f1ebfa;
-  padding: 14px;
-  margin: 14px 0 10px;
-  border-radius: 14px;
+  margin-top: 22px;
   font-size: 13px;
 }
-.privacy-option p + strong {
+.privacy-option > * + * {
   display: block;
-  margin-top: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e4dfeb;
+}
+.privacy-option :is(p, small) {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.policy-link {
+  color: #553499;
+  text-decoration: none;
+}
+.policy-link:hover {
+  color: #382266;
+}
+.policy-link strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .privacy-actions {
   margin-top: 16px;

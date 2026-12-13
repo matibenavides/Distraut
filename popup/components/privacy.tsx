@@ -1,5 +1,6 @@
+import InfoCircleOutlined from "@ant-design/icons/es/icons/InfoCircleOutlined"
 import { Button, message, Tag } from "antd"
-import { useRef } from "react"
+import { useRef, type Ref } from "react"
 
 import {
   activateDistraut,
@@ -61,39 +62,27 @@ export function About({ onBack }: { onBack: () => void }) {
         ‹ Volver
       </button>
       <div className="row">
-        <h2>Acerca de Distraut</h2>
+        <h2>Acerca de</h2>
         <Tag color="purple">Versión {chrome.runtime.getManifest().version}</Tag>
       </div>
       <p>
-        Elige qué videos ocultar en YouTube y organiza tus sesiones de
-        concentración con descansos.
+        Reduce las distracciones en YouTube y organiza tus sesiones de
+        concentración.
       </p>
-      <section>
-        <h2>Privacidad</h2>
-        <p>
-          Distraut compara títulos y canales con tus filtros. Si pides
-          sugerencias, revisa la página sin guardar tu historial.
-        </p>
-        <strong>Qué se guarda en este navegador</strong>
-        <p>
-          Tus filtros, colecciones, ajustes y el estado de tu sesión. Si
-          exportas una colección, se descarga un archivo con tus filtros.
-        </p>
-        <strong>Si activas las estadísticas</strong>
-        <p>
-          Distraut suma a diario el tiempo de reproducción y concentración.
-          Cuenta por semana los videos y Shorts ocultos. Guarda los totales
-          cifrados hasta 12 meses. Puedes borrarlos en Estadísticas.
-        </p>
-        <p>Distraut no envía estos datos a servidores ni a terceros.</p>
+      <div className="privacy-option">
+        <div>
+          <strong>Privacidad local</strong>
+          <p>Tus datos permanecen en tu navegador.</p>
+        </div>
         <a
           className="policy-link"
           href="https://matibenavides.github.io/Distraut/"
           target="_blank"
           rel="noopener noreferrer">
-          Política de privacidad completa <span aria-hidden="true">↗</span>
+          <strong>Política de privacidad</strong>
+          <small>Conoce cómo Distraut usa tus datos.</small>
         </a>
-      </section>
+      </div>
     </div>
   )
 }
@@ -120,6 +109,9 @@ export function Activation({ busy, save }: PrivacyProps) {
 
 export function StatisticsPrivacy({
   enabled,
+  hasStatistics,
+  aboutLink,
+  openAbout,
   busy,
   error,
   save,
@@ -127,51 +119,74 @@ export function StatisticsPrivacy({
   onActivate
 }: PrivacyProps & {
   enabled: boolean
+  hasStatistics: boolean
+  aboutLink: Ref<HTMLButtonElement>
+  openAbout: () => void
   error: string
   close: (saved: boolean) => void
   onActivate?: () => void
 }) {
   return (
-    <div className="statistics-privacy">
-      <h2>Conoce tus hábitos</h2>
-      <p>
-        Consulta cuánto tiempo dedicas a YouTube, cuánto estudias y cuántos
-        videos has ocultado.
-      </p>
-      <div className="privacy-option">
-        <strong>Tiempo diario</strong>
-        <p>
-          Cada pestaña suma tiempo mientras reproduce videos, incluso en segundo
-          plano y fuera de tus sesiones. El tiempo de concentración excluye
-          pausas y descansos.
-        </p>
-        <strong>Contenido oculto</strong>
-        <p>
-          Distraut cuenta los videos y Shorts que oculta cada semana sin guardar
-          una lista de lo que ves.
-        </p>
-      </div>
-      <p>
-        Los totales se guardan cifrados aquí hasta 12 meses, aunque desactives
-        el registro. Puedes borrarlos cuando quieras.
-      </p>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {onActivate ? (
-        <div className="privacy-actions">
-          <small>
-            Para registrar estadísticas, activa primero Distraut en Sesión.
-          </small>
-          <Button onClick={onActivate}>Ir a Sesión</Button>
-        </div>
-      ) : (
-        <div className="row privacy-actions">
-          <button disabled={busy} onClick={() => close(false)}>
-            Volver
+    <>
+      <div className="row">
+        {!onActivate && (
+          <button
+            type="button"
+            className="back"
+            disabled={busy}
+            onClick={() => close(false)}>
+            ‹ Volver
           </button>
+        )}
+        <button
+          type="button"
+          ref={aboutLink}
+          className="about-link"
+          title="Acerca de Distraut y política de privacidad"
+          onClick={openAbout}>
+          <InfoCircleOutlined aria-hidden="true" />
+          Acerca de
+        </button>
+      </div>
+      <div className="statistics-content statistics-privacy">
+        <div className="row">
+          <h2>Registro de estadísticas</h2>
+          <Tag color={enabled ? "green" : "default"}>
+            {enabled ? "Activado" : "Desactivado"}
+          </Tag>
+        </div>
+        <p>
+          Tiempo diario de reproducción y concentración. Recuento semanal de
+          videos y Shorts ocultos.
+        </p>
+        <div className="privacy-option">
+          <div>
+            <strong>Reproducción</strong>
+            <p>
+              Cada pestaña suma tiempo, incluso en segundo plano y fuera de tus
+              sesiones.
+            </p>
+          </div>
+          <div>
+            <strong>Almacenamiento local</strong>
+            <p>
+              Los totales se conservan hasta 12 meses.
+              {enabled && " Desactivar el registro no los borra."}
+            </p>
+          </div>
+        </div>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="row statistics-footer">
+        {onActivate && <small>Primero activa Distraut en Sesión.</small>}
+        {hasStatistics && <DeleteStatistics busy={busy} save={save} />}
+        {onActivate ? (
+          <Button onClick={onActivate}>Ir a Sesión</Button>
+        ) : (
           <button
             className="primary"
             disabled={busy}
@@ -180,8 +195,8 @@ export function StatisticsPrivacy({
             }}>
             {enabled ? "Desactivar estadísticas" : "Activar estadísticas"}
           </button>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   )
 }

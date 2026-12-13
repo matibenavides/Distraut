@@ -8,7 +8,9 @@ Al activar Distraut, la extensión compara los títulos y canales de YouTube con
 
 Las estadísticas son opcionales. Si activas el registro, Distraut guarda en este navegador los tiempos diarios de reproducción y concentración y los recuentos semanales de videos y Shorts ocultos. Estos totales se cifran y se conservan hasta 12 meses. Puedes borrarlos desde **Estadísticas**.
 
-Consulta la [política de privacidad](https://matibenavides.github.io/Distraut/) o ábrela desde **Estadísticas → Acerca de**. El documento se publica en GitHub Pages desde `index.html` en la rama `gh-pages`.
+Consulta la [política de privacidad](https://matibenavides.github.io/Distraut/) desde **Estadísticas → Ajustar registro → Acerca de**. Si el registro está desactivado, elige **Activar registro** para abrir los ajustes sin iniciar la medición. La primera vez, Estadísticas muestra los ajustes directamente.
+
+La política se publica en GitHub Pages desde `index.html` en la rama `gh-pages`.
 
 ## Probar la extensión en Chrome
 
