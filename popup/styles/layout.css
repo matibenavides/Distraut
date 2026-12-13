@@ -156,10 +156,33 @@
   overflow-y: auto;
   scrollbar-width: thin;
 }
-.popup .about-link {
+.statistics-footer {
   flex: none;
-  align-self: flex-end;
+  display: flex;
   margin-top: 8px;
+}
+.popup .about-link {
+  margin-inline-start: auto;
+}
+.popup .clear-statistics {
+  color: #923e55;
+}
+.clear-dialog {
+  width: 354px;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  color: #30293f;
+}
+.clear-dialog::backdrop {
+  background: rgb(40 28 63 / 35%);
+}
+.clear-dialog p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.popup .about-link,
+.popup .clear-statistics {
   padding-inline: 8px;
   font-size: 12px;
 }

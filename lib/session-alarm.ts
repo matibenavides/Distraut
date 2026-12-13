@@ -28,7 +28,7 @@ async function showNotice(phase: SessionTransition, boundary: SessionBoundary) {
       .catch(() => undefined)
     if (reply?.shown) return
   }
-  const state = await getStoredState()
+  const state = await getStoredState({ omitStatistics: true })
   if (sessionTransitionPlan(state, boundary).phase !== phase) return
   await chrome.notifications.create("distraut-session", {
     type: "basic",
@@ -50,7 +50,7 @@ async function playSound(pending: SessionBoundary) {
       justification: "Reproducir los avisos de la sesión de estudio."
     })
   }
-  const state = await getStoredState()
+  const state = await getStoredState({ omitStatistics: true })
   const { phase } = sessionTransitionPlan(state, pending)
   if (!phase || state.sessionSounds === false) return
   const result = await chrome.runtime.sendMessage({
@@ -61,7 +61,7 @@ async function playSound(pending: SessionBoundary) {
 }
 
 async function reconcile() {
-  const state = await getStoredState()
+  const state = await getStoredState({ omitStatistics: true })
   if (!state.privacy) return
   const stored = await chrome.storage.session.get(alarmName)
   const pending: SessionBoundary | undefined = stored[alarmName]
@@ -105,6 +105,6 @@ export function observeSessionAlarms() {
     if (alarm.name === alarmName) schedule()
   })
   chrome.runtime.onStartup.addListener(schedule)
-  subscribeToStoredState(schedule, schedule)
+  subscribeToStoredState(schedule, schedule, { omitStatistics: true })
   schedule()
 }

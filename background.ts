@@ -1,7 +1,33 @@
 import { observeSessionAlarms } from "./lib/session-alarm"
-import { recordHiddenCounts, recordPlayback } from "./lib/storage"
+import {
+  maintainStatistics,
+  recordHiddenCounts,
+  recordPlayback
+} from "./lib/storage"
 
 observeSessionAlarms()
+
+const retentionAlarm = "distraut-statistics-retention"
+async function scheduleRetention() {
+  const midnight = new Date()
+  midnight.setHours(24, 0, 0, 0)
+  await chrome.alarms.create(retentionAlarm, { when: midnight.getTime() })
+  await maintainStatistics()
+}
+
+function cleanStatistics() {
+  scheduleRetention().catch((error) =>
+    console.error(
+      "Distraut: no se pudo completar la limpieza de estadísticas.",
+      error
+    )
+  )
+}
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === retentionAlarm) cleanStatistics()
+})
+chrome.runtime.onStartup.addListener(cleanStatistics)
+chrome.runtime.onInstalled.addListener(cleanStatistics)
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type !== "record-hidden" && message?.type !== "record-playback")

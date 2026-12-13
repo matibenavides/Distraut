@@ -21,6 +21,7 @@ export function settleStudyTime(
     shorts: state.statistics?.shorts ?? 0,
     studyByDay: { ...state.statistics?.studyByDay }
   }
+  const cutoff = statisticsCutoff(now)
   while (cursor < until) {
     const date = new Date(cursor)
     const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
@@ -34,7 +35,7 @@ export function settleStudyTime(
       cursor
     )!
     const end = Math.min(until, midnight, timing.nextBoundary)
-    if (!timing.resting)
+    if (!timing.resting && day >= cutoff)
       statistics.studyByDay[day] =
         (statistics.studyByDay[day] ?? 0) + end - cursor
     cursor = end
@@ -49,6 +50,61 @@ export function settleStudyTime(
 export function localDay(time: number): string {
   const date = new Date(time)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+}
+
+export function statisticsCutoff(now: number): string {
+  const day = new Date(now)
+  const year = day.getFullYear() - 1
+  const month = day.getMonth()
+  const lastDay = new Date(day.getFullYear(), month + 1, 0).getDate()
+  if (day.getDate() === lastDay)
+    return localDay(new Date(year, month + 1, 1).getTime())
+  return localDay(new Date(year, month, day.getDate() + 1).getTime())
+}
+
+export function retainStatistics(
+  state: StoredState,
+  now = Date.now()
+): StoredState {
+  const stats = state.statistics
+  if (!stats) return state
+  const cutoff = statisticsCutoff(now)
+  const recent = <T>(entries: Record<string, T>) => {
+    if (!Object.keys(entries).some((day) => day < cutoff)) return entries
+    return Object.fromEntries(
+      Object.entries(entries).filter(([day]) => day >= cutoff)
+    )
+  }
+  const studyByDay = recent(stats.studyByDay)
+  const playbackByDay = stats.playbackByDay && recent(stats.playbackByDay)
+  const hidden = stats.hidden
+  const byWeek = hidden && recent(hidden.byWeek)
+  if (
+    !stats.videos &&
+    !stats.shorts &&
+    studyByDay === stats.studyByDay &&
+    playbackByDay === stats.playbackByDay &&
+    byWeek === hidden?.byWeek &&
+    (!hidden || hidden.firstDay >= cutoff)
+  )
+    return state
+
+  return {
+    ...state,
+    statistics: {
+      videos: 0,
+      shorts: 0,
+      studyByDay,
+      ...(playbackByDay && { playbackByDay }),
+      ...(hidden &&
+        byWeek && {
+          hidden: {
+            firstDay: hidden.firstDay < cutoff ? cutoff : hidden.firstDay,
+            byWeek
+          }
+        })
+    }
+  }
 }
 
 export function addPlaybackInterval(
@@ -107,7 +163,8 @@ export function formatTime(ms: number): string {
 }
 
 export function createStatisticsRecorder(
-  write: (videos: number, shorts: number) => Promise<unknown>
+  write: (videos: number, shorts: number) => Promise<unknown>,
+  skipInitial = false
 ) {
   const seen = new Set<string>()
   return async (items: HiddenContent[]) => {
@@ -117,6 +174,11 @@ export function createStatisticsRecorder(
       seen.add(key)
       return true
     })
+    if (skipInitial) {
+      // Seed the seen set after clearing totals without recounting the same cards.
+      skipInitial = false
+      return
+    }
     if (!fresh.length) return
     try {
       await write(

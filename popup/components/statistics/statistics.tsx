@@ -5,6 +5,7 @@ import {
   formatTime,
   localDay,
   settleStudyTime,
+  statisticsCutoff,
   weekDays,
   weeklyHiddenCounts
 } from "../../../lib/statistics"
@@ -38,7 +39,10 @@ export function StatisticsPanel({
     studyByDay: {}
   }
   const days = weekDays(now, offset)
-  const hidden = weeklyHiddenCounts(stats, days)
+  const hidden =
+    days[0] < statisticsCutoff(now)
+      ? undefined
+      : weeklyHiddenCounts(stats, days)
   const firstHiddenDay = stats.hidden?.firstDay
   const focus = days.includes(selected) ? selected : days[0]
   const playback = (day: string) => stats.playbackByDay?.[day] ?? 0

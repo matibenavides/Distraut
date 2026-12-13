@@ -1,11 +1,57 @@
-import { Button, Tag } from "antd"
+import { Button, message, Tag } from "antd"
+import { useRef } from "react"
 
-import { activateDistraut, setStatisticsEnabled } from "../../lib/storage"
+import {
+  activateDistraut,
+  clearStatistics,
+  setStatisticsEnabled
+} from "../../lib/storage"
 import type { Save } from "../types"
 
 type PrivacyProps = {
   busy: boolean
   save: Save
+}
+
+export function DeleteStatistics({ busy, save }: PrivacyProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  return (
+    <>
+      <Button
+        type="link"
+        size="small"
+        className="clear-statistics"
+        disabled={busy}
+        onClick={() => dialog.current?.showModal()}>
+        Eliminar estadísticas
+      </Button>
+      <dialog
+        className="clear-dialog"
+        ref={dialog}
+        aria-labelledby="clear-title"
+        aria-describedby="clear-description">
+        <h2 id="clear-title">¿Eliminar todas tus estadísticas?</h2>
+        <p id="clear-description">
+          Se borrarán tus tiempos y recuentos. Tus filtros, tu sesión y la
+          opción de registro se mantendrán. Esta acción no se puede deshacer.
+        </p>
+        <div className="row privacy-actions">
+          <Button onClick={() => dialog.current?.close()}>Cancelar</Button>
+          <Button
+            danger
+            type="primary"
+            disabled={busy}
+            onClick={async () => {
+              dialog.current?.close()
+              if (await save(clearStatistics))
+                message.success("Estadísticas eliminadas")
+            }}>
+            Eliminar
+          </Button>
+        </div>
+      </dialog>
+    </>
+  )
 }
 
 export function About({ onBack }: { onBack: () => void }) {
@@ -37,13 +83,10 @@ export function About({ onBack }: { onBack: () => void }) {
         <strong>Si activas las estadísticas</strong>
         <p>
           Distraut suma cada día el tiempo de reproducción y de concentración.
-          También cuenta por semana los videos y Shorts que oculta. Puedes
-          desactivar el registro en Estadísticas.
+          También cuenta por semana los videos y Shorts que oculta. Los totales
+          se guardan cifrados hasta 12 meses. Puedes borrarlos en Estadísticas.
         </p>
-        <p>
-          Distraut no envía estos datos a servidores externos ni los comparte
-          con terceros.
-        </p>
+        <p>Distraut no envía estos datos a servidores ni a terceros.</p>
       </section>
     </div>
   )
@@ -103,8 +146,8 @@ export function StatisticsPrivacy({
         </p>
       </div>
       <p>
-        Los totales se guardan solo en este navegador. Puedes desactivar el
-        registro cuando quieras y conservar los datos anteriores.
+        Los totales se guardan cifrados aquí hasta 12 meses, aunque desactives
+        el registro. Puedes borrarlos cuando quieras.
       </p>
       {error && (
         <p role="alert" className="error">
@@ -114,8 +157,7 @@ export function StatisticsPrivacy({
       {onActivate ? (
         <div className="privacy-actions">
           <small>
-            Primero activa Distraut en Sesión. Después podrás elegir si quieres
-            registrar tus estadísticas.
+            Para registrar estadísticas, activa primero Distraut en Sesión.
           </small>
           <Button onClick={onActivate}>Ir a Sesión</Button>
         </div>

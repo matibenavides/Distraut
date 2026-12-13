@@ -15,17 +15,87 @@ import { minimumBreakSession } from "./session"
 import {
   addPlaybackInterval,
   localDay,
+  retainStatistics,
   settleStudyTime,
   weekDays
 } from "./statistics"
+import { openStatistics, sealStatistics } from "./statistics-vault"
 
 const STORAGE_KEY = "distrautState"
 
-export async function getStoredState(): Promise<StoredState> {
-  const stored: unknown = (await chrome.storage.local.get(STORAGE_KEY))[
-    STORAGE_KEY
-  ]
-  return parseStoredState(stored)
+async function storedValue(): Promise<unknown> {
+  return (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY]
+}
+
+type ReadOptions = { omitStatistics?: boolean }
+
+function decodeState(
+  raw: unknown,
+  options: ReadOptions = {}
+): StoredState | Promise<StoredState> {
+  if (!raw || typeof raw !== "object") return parseStoredState(raw)
+  const { statistics, protectedStatistics, ...rest } = raw as Record<
+    string,
+    unknown
+  >
+  if (options.omitStatistics) return parseStoredState(rest)
+  if ("protectedStatistics" in raw) {
+    return openStatistics(protectedStatistics).then((stats) =>
+      parseStoredState({ ...rest, statistics: stats })
+    )
+  }
+  return parseStoredState(raw)
+}
+
+export async function getStoredState(
+  options?: ReadOptions
+): Promise<StoredState> {
+  return retainStatistics(await decodeState(await storedValue(), options))
+}
+
+async function persist(state: StoredState) {
+  const next = retainStatistics(state)
+  const { statistics, ...rest } = next
+  const value = statistics
+    ? { ...rest, protectedStatistics: await sealStatistics(statistics) }
+    : rest
+  await chrome.storage.local.set({ [STORAGE_KEY]: value })
+  return next
+}
+
+export function maintainStatistics() {
+  return navigator.locks.request(STORAGE_KEY, async () => {
+    const raw = await storedValue()
+    const saved = await decodeState(raw)
+    if (!saved.statistics) return
+    const next = retainStatistics(saved)
+    if (
+      next !== saved ||
+      (raw && typeof raw === "object" && "statistics" in raw)
+    )
+      await persist(next)
+  })
+}
+
+export function clearStatistics() {
+  return navigator.locks.request(STORAGE_KEY, async () => {
+    const state = await decodeState(await storedValue(), {
+      omitStatistics: true
+    })
+    const session = state.session
+    if (session) {
+      state.session = {
+        ...session,
+        accountedThrough: Math.min(
+          session.endsAt,
+          Math.max(session.startedAt, Date.now())
+        )
+      }
+    }
+    if (state.privacy?.statisticsId)
+      state.privacy = { statisticsId: crypto.randomUUID() }
+    return persist(state)
+  })
 }
 
 function parseStoredState(stored: unknown): StoredState {
@@ -161,26 +231,38 @@ function isCollection(value: unknown): value is FilterCollection {
 
 export function subscribeToStoredState(
   onChange: (state: StoredState) => void,
-  onError: (error: Error) => void
+  onError: (error: Error) => void,
+  options?: ReadOptions
 ): () => void {
+  let revision = 0
   const listener = (
     changes: { [key: string]: chrome.storage.StorageChange },
     area: string
   ) => {
     if (area !== "local" || !(STORAGE_KEY in changes)) return
 
-    let state: StoredState
-    try {
-      state = parseStoredState(changes[STORAGE_KEY].newValue)
-    } catch (error) {
-      onError(error instanceof Error ? error : new Error(String(error)))
-      return
+    const current = ++revision
+    const receive = (state: StoredState) => {
+      if (current === revision) onChange(retainStatistics(state))
     }
-    onChange(state)
+    const fail = (err: unknown) => {
+      if (current === revision)
+        onError(err instanceof Error ? err : new Error(String(err)))
+    }
+    try {
+      const state = decodeState(changes[STORAGE_KEY].newValue, options)
+      if (state instanceof Promise) state.then(receive, fail)
+      else receive(state)
+    } catch (err) {
+      fail(err)
+    }
   }
 
   chrome.storage.onChanged.addListener(listener)
-  return () => chrome.storage.onChanged.removeListener(listener)
+  return () => {
+    revision++
+    chrome.storage.onChanged.removeListener(listener)
+  }
 }
 
 function isFilter(value: unknown): value is Filter {
@@ -212,8 +294,7 @@ function updateState(
     )
       return saved
     const state = change(settleStudyTime(saved))
-    await chrome.storage.local.set({ [STORAGE_KEY]: state })
-    return state
+    return persist(state)
   })
 }
 

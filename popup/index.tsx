@@ -9,6 +9,7 @@ import {
   isConcentrating,
   sessionPhaseLabels
 } from "../lib/session"
+import { StatisticsReadError } from "../lib/statistics-vault"
 import {
   getStoredState,
   setFilteringEnabled,
@@ -22,7 +23,12 @@ import { AddFilter } from "./components/filters/add-filter"
 import { CollectionJsonMenu } from "./components/filters/collection-json-menu"
 import { FeedSuggestions } from "./components/filters/feed-suggestions"
 import { RuleLibrary } from "./components/filters/rule-library"
-import { About, Activation, StatisticsPrivacy } from "./components/privacy"
+import {
+  About,
+  Activation,
+  DeleteStatistics,
+  StatisticsPrivacy
+} from "./components/privacy"
 import { StatisticsPanel } from "./components/statistics/statistics"
 import { StudySession } from "./components/study-session/study-session"
 import { popupTheme } from "./theme"
@@ -34,6 +40,7 @@ function IndexPopup() {
   const [state, setState] = useState<StoredState>()
   const [tab, setTab] = useState("session")
   const [error, setError] = useState("")
+  const [canReset, setCanReset] = useState(false)
   const [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [privacyOpen, setPrivacyOpen] = useState(false)
@@ -84,10 +91,12 @@ function IndexPopup() {
     let changed = false
     function receive(next: StoredState) {
       setState(next)
+      setCanReset(false)
       setError("")
     }
     function failed(err: Error) {
       setState(undefined)
+      setCanReset(err instanceof StatisticsReadError)
       setError(err.message)
     }
     const unsubscribe = subscribeToStoredState(
@@ -155,7 +164,13 @@ function IndexPopup() {
       ) : null}
     </>
   )
-  if (!state) return <main className="popup">{feedback}</main>
+  if (!state)
+    return (
+      <main className="popup">
+        {feedback}
+        {canReset && <DeleteStatistics busy={busy} save={save} />}
+      </main>
+    )
 
   const goToActivation = state.privacy
     ? undefined
@@ -354,14 +369,19 @@ function IndexPopup() {
                         />
                       )}
                     </div>
-                    <Button
-                      ref={aboutLink}
-                      className="about-link"
-                      type="link"
-                      size="small"
-                      onClick={() => setAboutOpen(true)}>
-                      Acerca de
-                    </Button>
+                    <div className="statistics-footer">
+                      {state.statistics && (privacyOpen || offerStatistics) && (
+                        <DeleteStatistics busy={busy} save={save} />
+                      )}
+                      <Button
+                        ref={aboutLink}
+                        className="about-link"
+                        type="link"
+                        size="small"
+                        onClick={() => setAboutOpen(true)}>
+                        Acerca de
+                      </Button>
+                    </div>
                   </div>
                 </>
               )

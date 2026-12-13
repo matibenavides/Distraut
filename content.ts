@@ -38,6 +38,7 @@ let recordHidden: ReturnType<typeof createStatisticsRecorder> | undefined
 let sessionNotice: ReturnType<typeof createSessionNotice> | undefined
 
 function configureStatistics(statisticsId?: string | null) {
+  const clearing = !!statisticsId && !!currentState?.privacy?.statisticsId
   stopPlayback?.()
   stopPlayback = undefined
   recordHidden = undefined
@@ -63,7 +64,7 @@ function configureStatistics(statisticsId?: string | null) {
     })
     if (!result?.ok)
       throw new Error(result?.error || "No se pudo guardar el recuento.")
-  })
+  }, clearing)
 }
 
 function applyFilters(state: StoredState): void {
@@ -141,10 +142,11 @@ subscribeToStoredState(
   (error) => {
     stateChanged = true
     reportError(error)
-  }
+  },
+  { omitStatistics: true }
 )
 
-getStoredState()
+getStoredState({ omitStatistics: true })
   .then((state) => {
     if (!stateChanged) {
       receiveState(state)
