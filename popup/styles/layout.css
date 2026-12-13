@@ -63,7 +63,7 @@
   margin: 0 0 8px -6px;
 }
 .filter-control {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
 }
 .filter-control label {
   margin: 0;
@@ -115,33 +115,80 @@
   }
 }
 
-html:has(.privacy-intro),
-body:has(.privacy-intro) {
-  width: 400px;
+/* Ant Design 6: body-holder -> body -> active content. */
+.popup-tabs:has(
+    > .ant-tabs-body-holder
+      > .ant-tabs-body
+      > .ant-tabs-content-active
+      .footer-layout
+  ) {
+  height: 100%;
 }
-.popup.privacy-intro {
-  height: auto;
+.popup-tabs:has(
+    > .ant-tabs-body-holder
+      > .ant-tabs-body
+      > .ant-tabs-content-active
+      .footer-layout
+  )
+  > .ant-tabs-body-holder,
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body:has(> .ant-tabs-content-active .footer-layout),
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body
+  > .ant-tabs-content-active:has(.footer-layout),
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body
+  > .ant-tabs-content-active
+  > fieldset:has(> .footer-layout),
+.footer-layout,
+.filter-composer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   min-height: 0;
-  scrollbar-gutter: auto;
 }
-.privacy-intro h1 {
-  font-size: 21px;
-  color: #533587;
+.statistics-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-.privacy-intro p,
-.statistics-privacy p {
+.popup .about-link {
+  flex: none;
+  align-self: flex-end;
+  margin-top: 8px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.activation {
+  margin-top: 12px;
+}
+.activation p,
+.statistics-privacy p,
+.about p {
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
-.data-details {
-  margin-top: 10px;
-  font-size: 13px;
+.activation p,
+.about p {
+  margin: 3px 0 12px;
 }
-.data-details summary {
-  width: fit-content;
-  cursor: pointer;
-  color: #624096;
+.about section {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.about section p:last-child {
+  margin-bottom: 0;
+}
+.activation .ant-btn {
+  min-height: 37px;
   font-weight: 600;
+}
+.privacy-actions small {
+  margin-bottom: 10px;
 }
 .privacy-option {
   background: #f1ebfa;

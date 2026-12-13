@@ -279,10 +279,16 @@ export function setSuggestedHidden(
   return updateState((state) => ({ ...state, hideSuggested }))
 }
 
-export function savePrivacyChoice(measure: boolean, now = Date.now()) {
+export function activateDistraut() {
+  return updateState((state) =>
+    state.privacy ? state : { ...state, privacy: { statisticsId: null } }
+  )
+}
+
+export function setStatisticsEnabled(measure: boolean, now = Date.now()) {
   return updateState((state) => {
-    if (state.privacy && Boolean(state.privacy.statisticsId) === measure)
-      return state
+    if (!state.privacy) throw new Error("Primero activa Distraut en Sesión.")
+    if (Boolean(state.privacy.statisticsId) === measure) return state
     const privacy = { statisticsId: measure ? crypto.randomUUID() : null }
     if (!measure) return { ...state, privacy }
 

@@ -109,7 +109,9 @@ export function StatisticsPanel({
                 ? "Registro activado"
                 : "Registro desactivado"
             }>
-            {state.privacy?.statisticsId ? "Privacidad" : "Activar registro"}
+            {state.privacy?.statisticsId
+              ? "Ajustar registro"
+              : "Activar registro"}
           </button>
         </div>
         <div className="week-chart">

@@ -41,14 +41,17 @@ export function StudySession({
   const sounds = state.sessionSounds ?? true
   const SoundIcon = sounds ? SoundOutlined : MutedOutlined
   const timing = getSessionTiming(state.session, now)
-  const active = timing && !timing.finished
+  const active = !!state.privacy && timing && !timing.finished
   const validMinutes =
     minutes !== null &&
     Number.isInteger(minutes) &&
     minutes >= 5 &&
     minutes <= maximumSessionMinutes
   const allowBreaks = validMinutes && minutes >= minimumBreakSession
-  const label = timing ? sessionPhaseLabels[timing.phase] : "Prepara tu sesión"
+  const label =
+    state.privacy && timing
+      ? sessionPhaseLabels[timing.phase]
+      : "Prepara tu sesión"
   const plan =
     !active && validMinutes
       ? focusPeriods(minutes, allowBreaks && includeBreaks)
@@ -129,7 +132,7 @@ export function StudySession({
             id="session-setup"
             onSubmit={(e) => {
               e.preventDefault()
-              if (!validMinutes) return
+              if (!state.privacy || !validMinutes) return
               save(() =>
                 startStudySession(minutes, allowBreaks && includeBreaks)
               )
@@ -198,7 +201,7 @@ export function StudySession({
             </Checkbox>
           </div>
         )}
-        {!active && (
+        {state.privacy && !active && (
           <Button
             block
             type="primary"
@@ -209,10 +212,10 @@ export function StudySession({
             Comenzar sesión
           </Button>
         )}
-        {!active && (
+        {state.privacy && !active && (
           <small>Al finalizar la sesión se detiene el filtrado.</small>
         )}
-        {timing?.phase === "focus" && !state.enabled && (
+        {state.privacy && timing?.phase === "focus" && !state.enabled && (
           <small>Filtrado desactivado. El reloj sigue contando.</small>
         )}
       </div>
