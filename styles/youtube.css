@@ -5,6 +5,12 @@
 }
 
 .distraut-session-notice {
+  --distraut-font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --distraut-notice-bg: #fcfaff;
+  --distraut-notice-text: #30293f;
+  --distraut-notice-border: #cfc2e6;
+  --distraut-notice-accent: #6141b8;
+  --distraut-notice-shadow: 0 3px 12px #21122c26;
   position: fixed;
   inset: 16px 16px auto auto;
   z-index: 2147483647;
@@ -14,13 +20,11 @@
   box-sizing: border-box;
   max-width: min(320px, calc(100vw - 32px));
   padding: 12px 16px;
-  border: 1px solid #cfc1dc;
-  border-inline-start: 4px solid #73509c;
+  border: 1px solid var(--distraut-notice-border);
+  border-inline-start: 4px solid var(--distraut-notice-accent);
   border-radius: 10px;
-  background: #fcfaff;
-  color: #30293f;
-  box-shadow: 0 3px 12px #21122c26;
-  font:
-    600 14px/1.4 system-ui,
-    sans-serif;
+  background: var(--distraut-notice-bg);
+  color: var(--distraut-notice-text);
+  box-shadow: var(--distraut-notice-shadow);
+  font: 600 14px/1.4 var(--distraut-font-sans);
 }

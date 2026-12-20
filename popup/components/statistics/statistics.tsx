@@ -69,7 +69,7 @@ export function StatisticsPanel({
               Esta semana
             </Button>
           )}
-          <Tag color="purple">Lun a dom</Tag>
+          <Tag className="distraut-tag--primary">Lun a dom</Tag>
         </div>
         <div className="daily-times">
           <div>
@@ -145,12 +145,12 @@ export function StatisticsPanel({
                   {[
                     {
                       value: playback(day),
-                      color: "#378374",
+                      color: "var(--color-accent)",
                       label: "Reproducción"
                     },
                     {
                       value: study(day),
-                      color: "#6141b8",
+                      color: "var(--color-primary)",
                       label: "Concentración"
                     }
                   ].map((metric) => (
@@ -166,7 +166,7 @@ export function StatisticsPanel({
                         showInfo={false}
                         status="normal"
                         strokeColor={metric.color}
-                        railColor="#eee9f4"
+                        railColor="var(--color-surface-subtle)"
                         aria-label={
                           metric.label +
                           ": " +

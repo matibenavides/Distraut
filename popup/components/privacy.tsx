@@ -63,7 +63,9 @@ export function About({ onBack }: { onBack: () => void }) {
       </button>
       <div className="row">
         <h2>Acerca de</h2>
-        <Tag color="purple">Versión {chrome.runtime.getManifest().version}</Tag>
+        <Tag className="distraut-tag--primary">
+          Versión {chrome.runtime.getManifest().version}
+        </Tag>
       </div>
       <p>
         Reduce las distracciones en YouTube y organiza tus sesiones de
@@ -151,7 +153,7 @@ export function StatisticsPrivacy({
       <div className="statistics-content statistics-privacy">
         <div className="row">
           <h2>Registro de estadísticas</h2>
-          <Tag color={enabled ? "green" : "default"}>
+          <Tag className={enabled ? "distraut-tag--accent" : undefined}>
             {enabled ? "Activado" : "Desactivado"}
           </Tag>
         </div>

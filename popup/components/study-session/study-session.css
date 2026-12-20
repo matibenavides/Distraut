@@ -1,17 +1,17 @@
 .session-panel {
-  --focus-ink: #4d3687;
-  --rest-ink: #32836c;
-  border: 1px solid #d9d1e9;
-  border-radius: 18px;
+  --focus-ink: var(--color-primary-ink);
+  --rest-ink: var(--color-accent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   margin-top: 12px;
   padding: 0;
-  background: white;
+  background: var(--color-surface);
   overflow: clip;
 }
 .session-face {
   padding: 15px 18px;
-  background: #eee8fa;
-  color: #38275d;
+  background: var(--color-secondary);
+  color: var(--color-primary-ink);
 }
 .session-heading,
 .session-plan-key,
@@ -45,8 +45,8 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  color: #4d3687;
-  border-color: #cfc2e6;
+  color: var(--color-primary-ink);
+  border-color: var(--color-border-strong);
   box-shadow: none;
 }
 .duration-picker .ant-btn-icon {
@@ -171,7 +171,7 @@
   .session-face {
   position: relative;
   isolation: isolate;
-  color: #fcfaff;
+  color: var(--color-text-on-dark);
 }
 .session-panel:is(
     [data-phase="focus"],
@@ -183,16 +183,16 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #423163;
+  background: var(--color-primary-surface);
 }
 .session-panel[data-phase="break"] .session-face::before {
-  background: #245647;
+  background: var(--color-accent-surface);
 }
 .session-panel[data-phase="paused"] .session-face::before {
-  background: #56462f;
+  background: var(--color-paused-surface);
 }
 .session-panel[data-phase="finished"] .session-face {
-  background: #e6ecf5;
+  background: var(--color-surface-finished);
 }
 .session-readout {
   margin: 8px 0 13px;
@@ -209,7 +209,7 @@
   color: inherit;
 }
 .session-panel .session-face .session-clock .ant-statistic-title {
-  color: #f4efff;
+  color: var(--color-text-on-dark-muted);
   margin-bottom: 0;
   font-size: 13px;
 }
@@ -222,11 +222,11 @@
   border: 0;
 }
 .session-panel progress::-webkit-progress-bar {
-  background: #ffffff38;
+  background: var(--color-on-dark-track);
   border-radius: 4px;
 }
 .session-panel progress::-webkit-progress-value {
-  background: #afe7ce;
+  background: var(--color-accent-bright);
   border-radius: 4px;
 }
 .session-actions {

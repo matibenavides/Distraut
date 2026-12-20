@@ -27,19 +27,19 @@
   font-weight: 750;
   line-height: 32px;
   letter-spacing: -0.03em;
-  color: #533587;
+  color: var(--color-primary-ink);
 }
 .session-indicator {
   display: inline-flex;
-  color: #6141b8;
+  color: var(--color-primary);
   font-size: 22px;
   flex-shrink: 0;
 }
 .session-indicator[data-phase="break"] {
-  color: #25634f;
+  color: var(--color-accent);
 }
 .session-indicator[data-phase="paused"] {
-  color: #84601d;
+  color: var(--color-paused);
 }
 @media (prefers-reduced-motion: no-preference) {
   .session-indicator {
@@ -70,7 +70,7 @@
   font-size: 13px;
 }
 :is(.popup, .folder-index, .folder-content, .filter-chips) {
-  --scrollbar-thumb: #9583ae;
+  --scrollbar-thumb: var(--color-scrollbar);
   --scrollbar-track: transparent;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -175,7 +175,7 @@
   margin-inline-start: -7px;
 }
 .popup .clear-statistics {
-  color: #923e55;
+  color: var(--color-danger);
   padding-inline: 6px;
   font-size: 12px;
 }
@@ -183,11 +183,12 @@
   width: 354px;
   padding: 20px;
   border: 0;
-  border-radius: 16px;
-  color: #30293f;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 .clear-dialog::backdrop {
-  background: rgb(40 28 63 / 35%);
+  background: var(--color-backdrop);
 }
 .clear-dialog p {
   font-size: 13px;
@@ -217,18 +218,18 @@
   display: block;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #e4dfeb;
+  border-top: 1px solid var(--color-border);
 }
 .privacy-option :is(p, small) {
   margin: 4px 0 0;
   font-size: 13px;
 }
 .policy-link {
-  color: #553499;
+  color: var(--color-primary);
   text-decoration: none;
 }
 .policy-link:hover {
-  color: #382266;
+  color: var(--color-primary-hover);
 }
 .policy-link strong {
   text-decoration: underline;

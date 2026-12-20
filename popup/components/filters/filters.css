@@ -4,8 +4,8 @@
   align-items: center;
 }
 .types button[aria-pressed="true"] {
-  background: #ede5f5;
-  border-radius: 20px;
+  background: var(--color-secondary);
+  border-radius: var(--radius-pill);
   padding: 5px 10px;
 }
 .rule-name {
@@ -18,7 +18,7 @@
   font-weight: 400;
 }
 .rules li {
-  border-bottom: 1px solid #e4dfeb;
+  border-bottom: 1px solid var(--color-border);
 }
 .library-tools,
 .pager {
@@ -63,19 +63,19 @@
   margin-left: 0;
 }
 .filter-group {
-  --filter-accent: #533587;
-  --filter-edge: #d5c7ec;
+  --filter-accent: var(--color-primary-ink);
+  --filter-edge: var(--color-border-strong);
   padding: 12px 0 0;
 }
 .filter-group[data-type="channel"] {
-  --filter-accent: #25634f;
-  --filter-edge: #bedbce;
+  --filter-accent: var(--color-accent);
+  --filter-edge: var(--color-accent-border);
 }
 .filter-group-title {
   display: block;
   margin: 0 0 5px;
   font-size: 12px;
-  color: #50465e;
+  color: var(--color-text-muted);
 }
 .folder-toolbar {
   display: flex;
@@ -98,11 +98,11 @@
 .folder-browser {
   display: grid;
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-  border-block: 1px solid #ded6e8;
+  border-block: 1px solid var(--color-border);
 }
 .filter-group[data-type="channel"]
   :is(.folder-index, .folder-content, .filter-chips) {
-  --scrollbar-thumb: #648f7e;
+  --scrollbar-thumb: var(--color-scrollbar-accent);
 }
 .folder-index {
   display: flex;
@@ -111,8 +111,8 @@
   overflow-y: auto;
   max-height: 210px;
   padding: 5px 4px;
-  border-inline-end: 1px solid #ded6e8;
-  background: #f3f0f7;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 .folder-index button:not(.ant-btn) {
   display: flex;
@@ -126,35 +126,35 @@
   padding: 6px;
   font-size: 12px;
   line-height: 1.35;
-  color: #51495e;
-  border-radius: 5px;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-xs);
 }
 .folder-index button span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .folder-index button[aria-current="true"] {
-  background: #e3daef;
-  color: #412c66;
-  box-shadow: inset 3px 0 #65449a;
+  background: var(--color-secondary-strong);
+  color: var(--color-primary-ink);
+  box-shadow: inset 3px 0 var(--color-primary);
 }
 .folder-index button[data-enabled="false"] {
-  background: #eee8df;
-  color: #635546;
+  background: var(--color-warm-soft);
+  color: var(--color-warm-ink);
 }
 .folder-index button[data-enabled="false"][aria-current="true"] {
-  background: #e7dfd2;
+  background: var(--color-warm-active);
 }
 .folder-index .folder-count {
   flex: none;
   padding: 0 4px;
-  color: #554468;
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .folder-index button[data-over="true"] {
-  outline: 2px solid #348067;
+  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
-  background: #dbf0e4;
+  background: var(--color-accent-soft);
 }
 .folder-content {
   min-width: 0;
@@ -214,9 +214,9 @@
   max-width: 100%;
   padding: 2px 4px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  background: #ede5f5;
-  color: #443061;
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary);
+  color: var(--color-primary-ink);
   font-size: 12px;
 }
 .filter-chip > span {
@@ -224,12 +224,12 @@
   overflow-wrap: anywhere;
 }
 .filter-group[data-type="channel"] .filter-chip {
-  background: #dff2e8;
-  color: #265b43;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
 }
 .filter-chip[data-enabled="false"] {
   border-style: dashed;
-  border-color: #625b70;
+  border-color: var(--color-text-muted);
 }
 .chip-paused {
   font-style: italic;
@@ -266,17 +266,17 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #423163;
-  color: white;
+  background: var(--color-primary-surface);
+  color: var(--color-text-on-dark);
   text-align: left;
 }
 .filter-workspace button.filter-library-link:hover {
-  background: #533d78;
+  background: var(--color-primary-hover);
 }
 .filter-library-link span:first-child {
   padding: 1px 8px;
-  border-radius: 12px;
-  background: #ffffff26;
+  border-radius: var(--radius-md);
+  background: var(--color-on-dark-badge);
   font-variant-numeric: tabular-nums;
 }
 .filter-library-link span:last-child {
@@ -289,9 +289,9 @@
   overflow-wrap: anywhere;
 }
 .popup button.collection-pause[aria-pressed="true"] {
-  background: #eee8df;
-  color: #635546;
-  box-shadow: inset 0 0 0 1px #c3b7a7;
+  background: var(--color-warm-soft);
+  color: var(--color-warm-ink);
+  box-shadow: inset 0 0 0 1px var(--color-warm-border);
 }
 .library-origin {
   flex: 1;
@@ -310,20 +310,20 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  color: #625b70;
+  color: var(--color-text-muted);
   font-size: 18px;
   line-height: 1;
 }
 .rule-library {
-  border: 1px solid #d9d1e9;
-  background: white;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   padding: 0 14px 10px;
   margin-top: 12px;
   border-radius: 14px;
 }
 .rule-library .types {
-  background: #f1ecf7;
-  border-radius: 8px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
   padding: 3px;
 }
 .rule-library .types button {
@@ -331,8 +331,8 @@
 }
 .rule-library .types button[aria-pressed="true"] {
   border-radius: 6px;
-  background: #513777;
-  color: white;
+  background: var(--color-primary-surface);
+  color: var(--color-text-on-dark);
 }
 .rule-library .rules li {
   min-height: 52px;
@@ -363,7 +363,7 @@
   margin-left: auto;
   max-width: 180px;
   text-align: right;
-  color: #624096;
+  color: var(--color-primary);
   font-size: 12px;
 }
 .filter-heading-actions {
@@ -375,8 +375,8 @@
   overflow-y: auto;
   margin-top: 10px;
   padding: 8px;
-  border: 1px solid #e9e2ee;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 .feed-choices fieldset + fieldset {
   margin-top: 10px;
@@ -390,7 +390,7 @@
 }
 .feed-group-heading .ant-btn {
   padding-inline: 0;
-  color: #624096;
+  color: var(--color-primary);
   font-size: 12px;
 }
 .feed-choices .ant-checkbox-wrapper {
@@ -421,5 +421,5 @@
   font-size: 13px;
 }
 .collection-tab-form input::placeholder {
-  color: #625a73;
+  color: var(--color-text-muted);
 }
