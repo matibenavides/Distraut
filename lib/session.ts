@@ -7,7 +7,6 @@ export const breakMinutes = 5
 
 export function focusPeriods(minutes: number, breaks: boolean): number[] {
   if (!breaks || minutes < minimumBreakSession) return [minutes]
-  // One break from 30 min, two from 80, then another every 30 min.
   const breakCount = minutes < 80 ? 1 : 2 + Math.floor((minutes - 80) / 30)
   const count = breakCount + 1
   const focus = minutes - breakCount * breakMinutes

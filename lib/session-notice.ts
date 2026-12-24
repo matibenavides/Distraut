@@ -1,3 +1,4 @@
+import type { ThemeMode } from "../types/filter"
 import {
   transitionMessages,
   type SessionTransition
@@ -9,6 +10,11 @@ export function createSessionNotice(document: Document) {
   notice.setAttribute("role", "status")
   notice.setAttribute("aria-atomic", "true")
   let timeout: ReturnType<typeof setTimeout> | undefined
+
+  function setTheme(theme?: ThemeMode) {
+    if (theme) notice.dataset.theme = theme
+    else delete notice.dataset.theme
+  }
 
   function clear() {
     clearTimeout(timeout)
@@ -50,5 +56,5 @@ export function createSessionNotice(document: Document) {
     return true
   }
 
-  return { show, clear }
+  return { show, clear, setTheme }
 }

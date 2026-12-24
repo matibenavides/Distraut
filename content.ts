@@ -78,6 +78,7 @@ function applyFilters(state: StoredState): void {
 function receiveState(state: StoredState): void {
   if (!state.privacy || !chrome.runtime?.id) return stopProcessing()
   sessionNotice ??= createSessionNotice(document)
+  sessionNotice.setTheme(state.theme)
   stopVideos ??= observeVideoChanges(document, () => {
     if (currentState) applyFilters(currentState)
   })

@@ -1,6 +1,6 @@
 .session-panel {
-  --focus-ink: var(--color-primary-ink);
-  --rest-ink: var(--color-accent);
+  --focus-ink: var(--color-primary);
+  --rest-ink: var(--color-secondary-chart);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   margin-top: 12px;
@@ -11,7 +11,7 @@
 .session-face {
   padding: 15px 18px;
   background: var(--color-secondary);
-  color: var(--color-primary-ink);
+  color: var(--color-text);
 }
 .session-heading,
 .session-plan-key,
@@ -193,6 +193,7 @@
 }
 .session-panel[data-phase="finished"] .session-face {
   background: var(--color-surface-finished);
+  color: var(--color-text);
 }
 .session-readout {
   margin: 8px 0 13px;

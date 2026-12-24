@@ -145,7 +145,7 @@ export function StatisticsPanel({
                   {[
                     {
                       value: playback(day),
-                      color: "var(--color-accent)",
+                      color: "var(--color-secondary-chart)",
                       label: "Reproducción"
                     },
                     {

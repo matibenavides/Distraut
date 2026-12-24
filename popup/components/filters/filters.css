@@ -63,12 +63,16 @@
   margin-left: 0;
 }
 .filter-group {
-  --filter-accent: var(--color-primary-ink);
-  --filter-edge: var(--color-border-strong);
+  --filter-accent: var(--color-secondary-ink);
+  --filter-button-bg: var(--color-secondary-button);
+  --filter-button-text: var(--color-text-on-dark);
+  --filter-edge: var(--color-secondary-border);
   padding: 12px 0 0;
 }
 .filter-group[data-type="channel"] {
-  --filter-accent: var(--color-accent);
+  --filter-accent: var(--color-primary-ink);
+  --filter-button-bg: var(--color-primary);
+  --filter-button-text: var(--color-primary-text);
   --filter-edge: var(--color-accent-border);
 }
 .filter-group-title {
@@ -135,7 +139,7 @@
 }
 .folder-index button[aria-current="true"] {
   background: var(--color-secondary-strong);
-  color: var(--color-primary-ink);
+  color: var(--color-secondary-ink);
   box-shadow: inset 3px 0 var(--color-primary);
 }
 .folder-index button[data-enabled="false"] {
@@ -194,7 +198,8 @@
   padding: 0;
   display: grid;
   place-items: center;
-  background: var(--filter-accent);
+  background: var(--filter-button-bg);
+  color: var(--filter-button-text);
   font-size: 16px;
 }
 .filter-chips {
@@ -216,7 +221,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--color-secondary);
-  color: var(--color-primary-ink);
+  color: var(--color-secondary-ink);
   font-size: 12px;
 }
 .filter-chip > span {
@@ -265,13 +270,14 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
   border-radius: 10px;
   background: var(--color-primary-surface);
   color: var(--color-text-on-dark);
   text-align: left;
 }
 .filter-workspace button.filter-library-link:hover {
-  background: var(--color-primary-hover);
+  background: var(--color-primary-surface-hover);
 }
 .filter-library-link span:first-child {
   padding: 1px 8px;
@@ -331,8 +337,8 @@
 }
 .rule-library .types button[aria-pressed="true"] {
   border-radius: 6px;
-  background: var(--color-primary-surface);
-  color: var(--color-text-on-dark);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
 }
 .rule-library .rules li {
   min-height: 52px;
@@ -363,7 +369,7 @@
   margin-left: auto;
   max-width: 180px;
   text-align: right;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: 12px;
 }
 .filter-heading-actions {
@@ -390,7 +396,7 @@
 }
 .feed-group-heading .ant-btn {
   padding-inline: 0;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: 12px;
 }
 .feed-choices .ant-checkbox-wrapper {

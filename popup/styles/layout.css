@@ -31,12 +31,12 @@
 }
 .session-indicator {
   display: inline-flex;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: 22px;
   flex-shrink: 0;
 }
 .session-indicator[data-phase="break"] {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 .session-indicator[data-phase="paused"] {
   color: var(--color-paused);
@@ -225,11 +225,11 @@
   font-size: 13px;
 }
 .policy-link {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   text-decoration: none;
 }
 .policy-link:hover {
-  color: var(--color-primary-hover);
+  color: var(--color-primary);
 }
 .policy-link strong {
   text-decoration: underline;

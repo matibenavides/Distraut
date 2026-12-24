@@ -1,7 +1,9 @@
 import CaretRightFilled from "@ant-design/icons/es/icons/CaretRightFilled"
+import MoonOutlined from "@ant-design/icons/es/icons/MoonOutlined"
 import MutedOutlined from "@ant-design/icons/es/icons/MutedOutlined"
 import PauseOutlined from "@ant-design/icons/es/icons/PauseOutlined"
 import SoundOutlined from "@ant-design/icons/es/icons/SoundOutlined"
+import SunOutlined from "@ant-design/icons/es/icons/SunOutlined"
 import { Button, Checkbox, Statistic } from "antd"
 import { useState } from "react"
 
@@ -18,9 +20,10 @@ import {
   setPauseVideo,
   setSessionSounds,
   setStudySessionPaused,
+  setTheme,
   startStudySession
 } from "../../../lib/storage"
-import type { StoredState } from "../../../types/filter"
+import type { StoredState, ThemeMode } from "../../../types/filter"
 import type { Save } from "../../types"
 import { DurationPicker } from "./duration-picker"
 
@@ -29,17 +32,31 @@ const maxPlanSegments = focusPeriods(maximumSessionMinutes, true).length * 2 - 1
 export function StudySession({
   state,
   save,
-  now
+  now,
+  resolvedTheme,
+  systemTheme
 }: {
   state: StoredState
   save: Save
   now: number
+  resolvedTheme: ThemeMode
+  systemTheme: ThemeMode
 }) {
   const [minutes, setMinutes] = useState<number | null>(30)
   const [includeBreaks, setIncludeBreaks] = useState(true)
   const pauseVideo = state.pauseVideo ?? true
   const sounds = state.sessionSounds ?? true
   const SoundIcon = sounds ? SoundOutlined : MutedOutlined
+  const dark = resolvedTheme === "dark"
+  const ThemeIcon = dark ? MoonOutlined : SunOutlined
+  const themePinned = state.theme !== undefined
+  const themeTitle = dark
+    ? themePinned
+      ? "Tema noche fijado. Cambiar a día"
+      : "Tema noche (automático). Cambiar a día"
+    : themePinned
+      ? "Tema día fijado. Cambiar a noche"
+      : "Tema día (automático). Cambiar a noche"
   const timing = getSessionTiming(state.session, now)
   const active = !!state.privacy && timing && !timing.finished
   const validMinutes =
@@ -71,6 +88,19 @@ export function StudySession({
             {label}
           </h2>
           <div className="session-option-toggles">
+            <Button
+              className="session-option-toggle"
+              type="text"
+              htmlType="button"
+              aria-label="Modo noche"
+              aria-pressed={dark}
+              title={themeTitle}
+              onClick={() => {
+                const next: ThemeMode = dark ? "light" : "dark"
+                save(() => setTheme(next === systemTheme ? undefined : next))
+              }}>
+              <ThemeIcon key={resolvedTheme} aria-hidden="true" />
+            </Button>
             <Button
               className="session-option-toggle"
               type="text"

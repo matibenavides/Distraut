@@ -1,5 +1,7 @@
 export type FilterType = "keyword" | "channel"
 
+export type ThemeMode = "light" | "dark"
+
 export interface Filter {
   id: string
   type: FilterType
@@ -23,6 +25,7 @@ export interface StoredState {
   hideSuggested?: boolean
   sessionSounds?: boolean
   pauseVideo?: boolean
+  theme?: ThemeMode
   // Absent until the user accepts basic use. Each opt-in gets a fresh local ID.
   privacy?: { statisticsId: string | null }
   statistics?: UsageStatistics

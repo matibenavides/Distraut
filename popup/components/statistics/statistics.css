@@ -43,7 +43,7 @@
   border-radius: 50%;
 }
 .playback-dot {
-  background: var(--color-accent);
+  background: var(--color-secondary-chart);
 }
 .study-dot {
   background: var(--color-primary);
@@ -64,8 +64,8 @@
   font-weight: 400;
 }
 .popup .weekly-statistics .week-chart button.week-day[aria-pressed="true"] {
-  background: var(--color-secondary);
-  color: var(--color-primary-ink);
+  background: var(--color-secondary-strong);
+  color: var(--color-secondary-ink);
 }
 .day-bars {
   display: flex;
@@ -109,7 +109,7 @@
   font-weight: 700;
 }
 .daily-excess {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: 11px;
   margin-top: 4px;
 }

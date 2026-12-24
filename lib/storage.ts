@@ -2,7 +2,8 @@ import type {
   Filter,
   FilterCollection,
   FilterType,
-  StoredState
+  StoredState,
+  ThemeMode
 } from "../types/filter"
 import { parseCollectionsJson } from "./collection-json"
 import {
@@ -114,6 +115,9 @@ function parseStoredState(stored: unknown): StoredState {
     ("hideSuggested" in stored && typeof stored.hideSuggested !== "boolean") ||
     ("sessionSounds" in stored && typeof stored.sessionSounds !== "boolean") ||
     ("pauseVideo" in stored && typeof stored.pauseVideo !== "boolean") ||
+    ("theme" in stored &&
+      stored.theme !== "light" &&
+      stored.theme !== "dark") ||
     !("filters" in stored) ||
     !Array.isArray(stored.filters) ||
     !stored.filters.every(isFilter) ||
@@ -481,6 +485,14 @@ export function setSessionSounds(sessionSounds: boolean) {
 
 export function setPauseVideo(pauseVideo: boolean) {
   return updateState((state) => ({ ...state, pauseVideo }))
+}
+
+export function setTheme(theme?: ThemeMode) {
+  if (theme !== undefined && theme !== "light" && theme !== "dark")
+    return Promise.reject(new Error("El tema elegido no es compatible."))
+  return updateState(({ theme: _, ...state }) =>
+    theme === undefined ? state : { ...state, theme }
+  )
 }
 
 export function startStudySession(minutes: number, breaks = false) {

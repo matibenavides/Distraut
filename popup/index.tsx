@@ -31,13 +31,16 @@ import {
 } from "./components/privacy"
 import { StatisticsPanel } from "./components/statistics/statistics"
 import { StudySession } from "./components/study-session/study-session"
-import { popupTheme } from "./theme"
+import { applyInitialTheme, getPopupTheme, useThemeMode } from "./theme"
 import type { Save } from "./types"
 
 import "./popup.css"
 
+applyInitialTheme()
+
 function IndexPopup() {
   const [state, setState] = useState<StoredState>()
+  const { resolvedTheme, systemTheme } = useThemeMode(state?.theme)
   const [tab, setTab] = useState("session")
   const [error, setError] = useState("")
   const [canReset, setCanReset] = useState(false)
@@ -166,10 +169,12 @@ function IndexPopup() {
   )
   if (!state)
     return (
-      <main className="popup">
-        {feedback}
-        {canReset && <DeleteStatistics busy={busy} save={save} />}
-      </main>
+      <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
+        <main className="popup">
+          {feedback}
+          {canReset && <DeleteStatistics busy={busy} save={save} />}
+        </main>
+      </ConfigProvider>
     )
 
   const goToActivation = state.privacy
@@ -192,7 +197,13 @@ function IndexPopup() {
       {feedback}
       {state && (
         <fieldset disabled={busy} aria-busy={busy}>
-          <StudySession state={state} save={save} now={now} />
+          <StudySession
+            state={state}
+            save={save}
+            now={now}
+            resolvedTheme={resolvedTheme}
+            systemTheme={systemTheme}
+          />
           {!state.privacy ? (
             <Activation busy={busy} save={save} />
           ) : (
@@ -303,7 +314,7 @@ function IndexPopup() {
     </>
   )
   return (
-    <ConfigProvider theme={popupTheme}>
+    <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
       <main
         className="popup"
         onKeyDown={(event) => {
