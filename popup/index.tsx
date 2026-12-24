@@ -11,14 +11,13 @@ import {
 } from "../lib/session"
 import { StatisticsReadError } from "../lib/statistics-vault"
 import {
-  getStoredState,
   setFilteringEnabled,
   setShortsHidden,
   setSuggestedHidden,
-  setTheme,
-  startUntimedFiltering,
-  subscribeToStoredState
-} from "../lib/storage"
+  setTheme
+} from "../lib/storage/preferences"
+import { startUntimedFiltering } from "../lib/storage/session"
+import { getStoredState, subscribeToStoredState } from "../lib/storage/state"
 import type { StoredState } from "../types/filter"
 import { AddFilter } from "./components/filters/add-filter"
 import { CollectionJsonMenu } from "./components/filters/collection-json-menu"

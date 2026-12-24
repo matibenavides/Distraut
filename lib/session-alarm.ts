@@ -6,7 +6,7 @@ import {
   type SessionBoundary,
   type SessionTransition
 } from "./session-transition"
-import { getStoredState, subscribeToStoredState } from "./storage"
+import { getStoredState, subscribeToStoredState } from "./storage/state"
 
 const alarmName = "distraut-session-sound"
 

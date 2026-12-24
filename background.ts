@@ -3,7 +3,7 @@ import {
   maintainStatistics,
   recordHiddenCounts,
   recordPlayback
-} from "./lib/storage"
+} from "./lib/storage/statistics"
 
 observeSessionAlarms()
 

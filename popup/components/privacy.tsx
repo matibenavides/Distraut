@@ -6,7 +6,7 @@ import {
   activateDistraut,
   clearStatistics,
   setStatisticsEnabled
-} from "../../lib/storage"
+} from "../../lib/storage/privacy"
 import type { Save } from "../types"
 
 type PrivacyProps = {

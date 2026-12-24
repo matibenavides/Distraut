@@ -3,10 +3,9 @@ import { useState } from "react"
 import { normalizeFilterValue, orderedCollections } from "../../../lib/filters"
 import {
   removeCollection,
-  removeFilter,
-  setCollectionEnabled,
-  setFilterEnabled
-} from "../../../lib/storage"
+  setCollectionEnabled
+} from "../../../lib/storage/collections"
+import { removeFilter, setFilterEnabled } from "../../../lib/storage/filters"
 import type { FilterType, StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
 

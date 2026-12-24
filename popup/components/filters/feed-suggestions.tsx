@@ -7,7 +7,7 @@ import {
   MAX_COLLECTION_NAME_LENGTH,
   orderedCollections
 } from "../../../lib/filters"
-import { saveFeedSuggestions } from "../../../lib/storage"
+import { saveFeedSuggestions } from "../../../lib/storage/collections"
 import type { FilterCollection } from "../../../types/filter"
 
 export function FeedSuggestions({

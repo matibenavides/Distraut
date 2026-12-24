@@ -8,7 +8,7 @@ import {
   serializeCollectionsJson
 } from "../../../lib/collection-json"
 import { orderedCollections } from "../../../lib/filters"
-import { importCollectionJson } from "../../../lib/storage"
+import { importCollectionJson } from "../../../lib/storage/collections"
 import type { StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
 

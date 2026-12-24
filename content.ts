@@ -6,7 +6,7 @@ import { getSessionTiming } from "./lib/session"
 import { createSessionNotice } from "./lib/session-notice"
 import { sessionTransitionPlan } from "./lib/session-transition"
 import { createStatisticsRecorder } from "./lib/statistics"
-import { getStoredState, subscribeToStoredState } from "./lib/storage"
+import { getStoredState, subscribeToStoredState } from "./lib/storage/state"
 import { applyVideoFilters, observeVideoChanges } from "./lib/youtube-dom"
 import type { StoredState } from "./types/filter"
 
@@ -75,7 +75,6 @@ function applyFilters(state: StoredState): void {
     console.error("Distraut: no se pudieron guardar las estadísticas.", error)
   )
 }
-
 
 function filteringSignature(state: StoredState): string {
   const timing = getSessionTiming(state.session)

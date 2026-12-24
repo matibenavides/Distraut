@@ -17,12 +17,14 @@ import {
   sessionPhaseLabels
 } from "../../../lib/session"
 import {
-  endStudySession,
   setPauseVideo,
-  setSessionSounds,
+  setSessionSounds
+} from "../../../lib/storage/preferences"
+import {
+  endStudySession,
   setStudySessionPaused,
   startStudySession
-} from "../../../lib/storage"
+} from "../../../lib/storage/session"
 import type { StoredState, ThemeMode } from "../../../types/filter"
 import type { Save } from "../../types"
 import { DurationPicker } from "./duration-picker"

@@ -21,12 +21,14 @@ import {
 } from "../../../lib/filters"
 import {
   addCollection,
+  removeCollection,
+  swapCollections
+} from "../../../lib/storage/collections"
+import {
   addFilter,
   moveFiltersToCollection,
-  removeCollection,
-  removeFilter,
-  swapCollections
-} from "../../../lib/storage"
+  removeFilter
+} from "../../../lib/storage/filters"
 import type {
   Filter,
   FilterCollection,

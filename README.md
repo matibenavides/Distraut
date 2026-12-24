@@ -45,5 +45,6 @@ Después de limpiar, vuelve a ejecutar `pnpm dev` o `pnpm build` antes de recarg
 - [popup/](popup/) contiene la interfaz en React y Ant Design. La navegación se coordina en [index.tsx](popup/index.tsx) y los estilos se importan desde [popup.css](popup/popup.css).
 - [content.ts](content.ts) aplica los filtros en YouTube y usa [youtube.css](styles/youtube.css) para ocultar las tarjetas de forma reversible.
 - [background.ts](background.ts) gestiona las alarmas y los avisos de las sesiones.
-- [lib/](lib/) reúne la lógica de filtrado, almacenamiento local, sesiones y estadísticas.
+- [lib/](lib/) reúne la lógica de filtrado, sesiones y estadísticas.
+- [lib/storage/](lib/storage/) lee y guarda el estado. [state.ts](lib/storage/state.ts) concentra el acceso a Chrome Storage, [schema.ts](lib/storage/schema.ts) valida los datos y el resto de archivos agrupa las operaciones por tema.
 - [types/](types/) contiene los tipos compartidos de TypeScript.
