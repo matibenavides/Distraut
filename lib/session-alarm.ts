@@ -66,7 +66,6 @@ async function reconcile() {
   const stored = await chrome.storage.session.get(alarmName)
   const pending: SessionBoundary | undefined = stored[alarmName]
   const { next, phase } = sessionTransitionPlan(state, pending)
-  // This marker outlives the worker, but expires when Chrome restarts.
   if (next) {
     if (
       pending?.when !== next.when ||
