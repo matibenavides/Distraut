@@ -62,11 +62,13 @@ button:not(.ant-switch):not(.ant-btn) {
   font-weight: 600;
   cursor: pointer;
 }
-button:not(.ant-switch):not(.ant-btn):hover {
+button:not(.ant-switch):not(.ant-btn):hover:where(:enabled) {
   background: var(--color-secondary-strong);
 }
 button:disabled {
   opacity: 0.55;
+}
+button:not(.ant-switch):not(.ant-btn):disabled {
   cursor: default;
 }
 :focus-visible {

@@ -26,6 +26,7 @@ export function RuleLibrary({
   const [page, setPage] = useState(0)
   const groups = orderedCollections(state.collections)
   const group = groups.find((item) => item.id === origin)
+  const pauseLabel = group?.enabled === false ? "Reanudar" : "Pausar"
   const effectiveOrigin = group?.id ?? (origin === individual ? individual : "")
   function selectOrigin(id: string) {
     setOrigin(id)
@@ -48,42 +49,47 @@ export function RuleLibrary({
     <section className="rule-library" aria-label="Buscar y gestionar filtros">
       <label htmlFor="origin">Mostrar filtros de</label>
       <div className="row">
-        <div className="library-origin">
-          <select
-            id="origin"
-            value={effectiveOrigin}
-            onChange={(e) => selectOrigin(e.target.value)}>
-            <option value="">Todas las colecciones e individuales</option>
-            <option value={individual}>Filtros individuales</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-          {group && (
-            <button
-              type="button"
-              aria-label={`Eliminar colección ${group.name}`}
-              title="Eliminar colección"
-              onClick={() => setConfirmDelete(true)}>
-              ×
-            </button>
-          )}
-        </div>
-        {group && (
-          <button
-            className="collection-pause"
-            type="button"
-            aria-label={`Pausar colección ${group.name}`}
-            aria-pressed={!group.enabled}
-            title={group.enabled ? "Pausar colección" : "Reanudar colección"}
-            onClick={() =>
+        <select
+          id="origin"
+          value={effectiveOrigin}
+          onChange={(e) => selectOrigin(e.target.value)}>
+          <option value="">Todas las colecciones e individuales</option>
+          <option value={individual}>Filtros individuales</option>
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+        <button
+          className="collection-pause"
+          type="button"
+          disabled={!group}
+          data-paused={group?.enabled === false}
+          aria-label={
+            group ? `${pauseLabel} colección ${group.name}` : undefined
+          }
+          title={
+            group
+              ? `${pauseLabel} colección`
+              : "Elige una colección para pausarla"
+          }
+          onClick={() => {
+            if (group)
               save(() => setCollectionEnabled(group.id, !group.enabled))
-            }>
-            Pausar
-          </button>
-        )}
+          }}>
+          {pauseLabel}
+        </button>
+        <button
+          type="button"
+          disabled={!group}
+          aria-label={group ? `Eliminar colección ${group.name}` : undefined}
+          title={
+            group ? "Eliminar colección" : "Elige una colección para eliminarla"
+          }
+          onClick={() => setConfirmDelete(true)}>
+          Eliminar
+        </button>
       </div>
       {group && confirmDelete && (
         <div className="row collection-removal">
