@@ -31,6 +31,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 
 let stateChanged = false
 let currentState: StoredState | undefined
+let appliedSignature: string | undefined
 let expiryTimer: ReturnType<typeof setTimeout> | undefined
 let stopVideos: (() => void) | undefined
 let stopPlayback: (() => void) | undefined
@@ -75,6 +76,22 @@ function applyFilters(state: StoredState): void {
   )
 }
 
+
+function filteringSignature(state: StoredState): string {
+  const timing = getSessionTiming(state.session)
+  return JSON.stringify([
+    {
+      ...state,
+      session: state.session && {
+        ...state.session,
+        accountedThrough: undefined
+      }
+    },
+    timing?.phase,
+    timing?.nextBoundary
+  ])
+}
+
 function receiveState(state: StoredState): void {
   if (!state.privacy || !chrome.runtime?.id) return stopProcessing()
   sessionNotice ??= createSessionNotice(document)
@@ -91,6 +108,7 @@ function receiveState(state: StoredState): void {
   )
     sessionNotice.clear()
   currentState = state
+  appliedSignature = filteringSignature(state)
   clearTimeout(expiryTimer)
   applyFilters(state)
   const now = Date.now()
@@ -138,7 +156,9 @@ function stopProcessing() {
 subscribeToStoredState(
   (state) => {
     stateChanged = true
-    receiveState(state)
+    if (currentState && filteringSignature(state) === appliedSignature)
+      currentState = state
+    else receiveState(state)
   },
   (error) => {
     stateChanged = true

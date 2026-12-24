@@ -1,5 +1,5 @@
 import type { HiddenContent, StoredState, VideoMetadata } from "../types/filter"
-import { shouldHideVideo } from "./matching"
+import { createVideoMatcher } from "./matching"
 import { isConcentrating } from "./session"
 
 const VIDEO_CARD_SELECTOR = [
@@ -47,11 +47,12 @@ export function applyVideoFilters(
   root: ParentNode,
   state: StoredState
 ): HiddenContent[] {
+  const shouldHide = createVideoMatcher(state)
   for (const card of findVideoCards(root)) {
     const isVideo = Boolean(card.querySelector('a[href^="/watch?v="]'))
     card.classList.toggle(
       "distraut-hidden",
-      isVideo && shouldHideVideo(state, readVideoMetadata(card))
+      isVideo && shouldHide(readVideoMetadata(card))
     )
   }
   for (const card of root.querySelectorAll(SHORTS_CONTAINER_SELECTOR)) {

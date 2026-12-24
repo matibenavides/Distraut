@@ -295,7 +295,7 @@ function updateState(
 ): Promise<StoredState> {
   return navigator.locks.request(STORAGE_KEY, async () => {
     const saved = await getStoredState()
-    // Check under the same lock as the write, even after another opt-in.
+
     if (
       statisticsId !== undefined &&
       statisticsId !== saved.privacy?.statisticsId
@@ -306,12 +306,34 @@ function updateState(
   })
 }
 
+
+function updatePreferences(
+  change: (state: StoredState) => StoredState
+): Promise<StoredState> {
+  return navigator.locks.request(STORAGE_KEY, async () => {
+    const raw = (await storedValue()) as Record<string, unknown> | undefined
+    const unencrypted = raw?.statistics !== undefined
+    const state = change(
+      await decodeState(raw, { omitStatistics: !unencrypted })
+    )
+    if (unencrypted) return persist(state)
+    const protectedStatistics = raw?.protectedStatistics
+    await chrome.storage.local.set({
+      [STORAGE_KEY]:
+        protectedStatistics === undefined
+          ? state
+          : { ...state, protectedStatistics }
+    })
+    return state
+  })
+}
+
 export async function addFilter(
   type: FilterType,
   value: string,
   collectionId?: string
 ): Promise<StoredState> {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     if (collectionId !== undefined) requireCollection(state, collectionId)
     const filter = createFilter(
       type,
@@ -327,7 +349,7 @@ export async function setFilterEnabled(
   id: string,
   enabled: boolean
 ): Promise<StoredState> {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     if (!state.filters.some((filter) => filter.id === id)) {
       throw new Error("No se encontró el filtro.")
     }
@@ -341,7 +363,7 @@ export async function setFilterEnabled(
 }
 
 export async function removeFilter(id: string): Promise<StoredState> {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     if (!state.filters.some((filter) => filter.id === id)) {
       throw new Error("No se encontró el filtro.")
     }
@@ -355,17 +377,17 @@ export async function removeFilter(id: string): Promise<StoredState> {
 export async function setFilteringEnabled(
   enabled: boolean
 ): Promise<StoredState> {
-  return updateState((state) => ({ ...state, enabled }))
+  return updatePreferences((state) => ({ ...state, enabled }))
 }
 
 export function setShortsHidden(hideShorts: boolean): Promise<StoredState> {
-  return updateState((state) => ({ ...state, hideShorts }))
+  return updatePreferences((state) => ({ ...state, hideShorts }))
 }
 
 export function setSuggestedHidden(
   hideSuggested: boolean
 ): Promise<StoredState> {
-  return updateState((state) => ({ ...state, hideSuggested }))
+  return updatePreferences((state) => ({ ...state, hideSuggested }))
 }
 
 export function activateDistraut() {
@@ -484,17 +506,17 @@ export function recordPlayback(
 }
 
 export function setSessionSounds(sessionSounds: boolean) {
-  return updateState((state) => ({ ...state, sessionSounds }))
+  return updatePreferences((state) => ({ ...state, sessionSounds }))
 }
 
 export function setPauseVideo(pauseVideo: boolean) {
-  return updateState((state) => ({ ...state, pauseVideo }))
+  return updatePreferences((state) => ({ ...state, pauseVideo }))
 }
 
 export function setTheme(theme?: ThemeMode) {
   if (theme !== undefined && theme !== "light" && theme !== "dark")
     return Promise.reject(new Error("El tema elegido no es compatible."))
-  return updateState(({ theme: _, ...state }) =>
+  return updatePreferences(({ theme: _, ...state }) =>
     theme === undefined ? state : { ...state, theme }
   )
 }
@@ -616,7 +638,7 @@ export function moveFiltersToCollection(
   selection: FilterSelection,
   groupId?: string
 ) {
-  return updateState((state) =>
+  return updatePreferences((state) =>
     assignFilters(
       state,
       selection,
@@ -659,7 +681,7 @@ export function addCollection(
   selection?: FilterSelection,
   createdFrom?: FilterType
 ) {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     const group = createCollection(state, name, createdFrom)
     const next = {
       ...state,
@@ -671,7 +693,7 @@ export function addCollection(
 
 export async function importCollectionJson(text: string) {
   const drafts = parseCollectionsJson(text)
-  return updateState((state) => {
+  return updatePreferences((state) => {
     const next = {
       ...state,
       collections: [...(state.collections ?? [])],
@@ -697,7 +719,7 @@ export async function saveFeedSuggestions(
   destination: { id: string } | { name: string }
 ) {
   let added = 0
-  await updateState((state) => {
+  await updatePreferences((state) => {
     const existing = new Set(state.filters.map(filterKey))
     const newRules: Filter[] = []
     for (const suggestion of suggestions) {
@@ -730,7 +752,7 @@ export async function saveFeedSuggestions(
 }
 
 export function swapCollections(sourceId: string, targetId: string) {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     const source = requireCollection(state, sourceId)
     const target = requireCollection(state, targetId)
     const collections = [...state.collections!]
@@ -743,7 +765,7 @@ export function swapCollections(sourceId: string, targetId: string) {
 }
 
 export function setCollectionEnabled(id: string, enabled: boolean) {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     requireCollection(state, id)
     return {
       ...state,
@@ -755,7 +777,7 @@ export function setCollectionEnabled(id: string, enabled: boolean) {
 }
 
 export function removeCollection(id: string, { onlyIfEmpty = false } = {}) {
-  return updateState((state) => {
+  return updatePreferences((state) => {
     requireCollection(state, id)
     if (
       onlyIfEmpty &&
