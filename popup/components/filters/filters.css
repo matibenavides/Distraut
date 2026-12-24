@@ -118,20 +118,29 @@
   border-inline-end: 1px solid var(--color-border);
   background: var(--color-surface-subtle);
 }
+.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .folder-index button:not(.ant-btn) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 5px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   text-align: left;
   min-height: 34px;
-  flex-shrink: 0;
   padding: 6px;
   font-size: 12px;
   line-height: 1.35;
   color: var(--color-text-muted);
   border-radius: var(--radius-xs);
+}
+.folder-item .ant-btn {
+  flex: none;
 }
 .folder-index button span:first-child {
   min-width: 0;
@@ -293,6 +302,15 @@
 .collection-removal > span {
   flex: 1;
   overflow-wrap: anywhere;
+}
+.folder-content .collection-removal {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.folder-content .collection-removal > span {
+  flex-basis: 100%;
 }
 .popup button.collection-pause[data-paused="true"] {
   background: var(--color-warm-soft);

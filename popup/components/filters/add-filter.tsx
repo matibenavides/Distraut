@@ -36,6 +36,7 @@ import type {
   StoredState
 } from "../../../types/filter"
 import type { Save } from "../../types"
+import { CollectionRemoval } from "./collection-removal"
 
 const dragType = "application/x-distraut-filters"
 const folderDragType = "application/x-distraut-collection"
@@ -73,6 +74,7 @@ function FilterGroup({
   const input = useRef<HTMLInputElement>(null)
   const keyword = type === "keyword"
   const [activeGroup, setActiveGroup] = useState("")
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [collectionName, setCollectionName] = useState<string | null>(null)
   const collectionTrigger = useRef<HTMLButtonElement>(null)
   const editingCollection = collectionName !== null
@@ -92,6 +94,26 @@ function FilterGroup({
 
   const active = groups.find((group) => group.id === activeGroup)
   const entries = active ? byCollection.get(active.id) ?? [] : rules
+
+  function openGroup(id: string) {
+    setActiveGroup(id)
+    setConfirmDelete(false)
+  }
+
+  function groupRemoved(group: FilterCollection) {
+    openGroup("")
+    setMessage(`Colección «${group.name}» eliminada.`)
+  }
+
+  async function requestRemoval(group: FilterCollection) {
+    setMessage("")
+    if (state.filters.some((rule) => rule.collectionId === group.id))
+      setConfirmDelete(true)
+    else if (
+      await save(() => removeCollection(group.id, { onlyIfEmpty: true }))
+    )
+      groupRemoved(group)
+  }
 
   useEffect(() => {
     if (message && input.current?.getClientRects().length) input.current.focus()
@@ -144,7 +166,7 @@ function FilterGroup({
           e.preventDefault()
           setMessage("")
           if (await save(() => addFilter(type, value))) {
-            setActiveGroup("")
+            openGroup("")
             setMessage(`«${value.trim()}» añadido.`)
             setValue("")
           }
@@ -176,7 +198,7 @@ function FilterGroup({
         </div>
       </form>
       <div className="folder-toolbar">
-        <h3>Carpetas</h3>
+        <h3>Colecciones</h3>
         {editingCollection && (
           <form
             className="collection-tab-form"
@@ -200,7 +222,7 @@ function FilterGroup({
                   const created = next.collections?.find(
                     (group) => group.name === collectionName.trim()
                   )
-                  if (created) setActiveGroup(created.id)
+                  if (created) openGroup(created.id)
                   return next
                 })
               ) {
@@ -268,29 +290,51 @@ function FilterGroup({
       <div className="folder-browser">
         <nav
           className="folder-index"
-          aria-label={keyword ? "Carpetas de palabras" : "Carpetas de canales"}>
+          aria-label={keyword ? "Colecciones de palabras" : "Colecciones de canales"}>
           {[undefined, ...groups].map((group) => {
             const id = group?.id ?? ""
             const count = byCollection.get(id)?.length ?? 0
+            const current = id === (active?.id ?? "")
             return (
-              <button
-                key={id}
-                type="button"
-                aria-current={id === (active?.id ?? "") ? "true" : undefined}
-                data-enabled={group?.enabled}
-                aria-description={
-                  group?.enabled === false ? "Colección en pausa" : undefined
-                }
-                onClick={() => setActiveGroup(id)}
-                {...dropTarget(group, type)}>
-                <span>{group?.name ?? "Individuales"}</span>
-                <span className="folder-count">{count}</span>
-              </button>
+              <div key={id} className="folder-item">
+                <button
+                  type="button"
+                  aria-current={current ? "true" : undefined}
+                  data-enabled={group?.enabled}
+                  aria-description={
+                    group?.enabled === false ? "Colección en pausa" : undefined
+                  }
+                  onClick={() => openGroup(id)}
+                  {...dropTarget(group, type)}>
+                  <span>{group?.name ?? "Individuales"}</span>
+                  <span className="folder-count">{count}</span>
+                </button>
+                {group && current && (
+                  <Button
+                    size="small"
+                    shape="circle"
+                    aria-label={`Eliminar colección ${group.name}`}
+                    title="Eliminar colección"
+                    disabled={busy}
+                    icon={<CloseOutlined />}
+                    onClick={() => requestRemoval(group)}
+                  />
+                )}
+              </div>
             )
           })}
         </nav>
         <div className="folder-content">
           <h4>{active?.name ?? "Individuales"}</h4>
+          {active && confirmDelete && (
+            <CollectionRemoval
+              group={active}
+              state={state}
+              save={save}
+              onCancel={() => setConfirmDelete(false)}
+              onRemoved={() => groupRemoved(active)}
+            />
+          )}
           {selected.size > 0 &&
             state.filters.some(
               (rule) =>
@@ -312,25 +356,6 @@ function FilterGroup({
               {keyword ? "Sin palabras aquí." : "Sin canales aquí."}
             </small>
           )}
-          {active &&
-            !state.filters.some((rule) => rule.collectionId === active.id) && (
-              <Button
-                type="link"
-                size="small"
-                danger
-                onClick={async () => {
-                  if (
-                    await save(() =>
-                      removeCollection(active.id, { onlyIfEmpty: true })
-                    )
-                  ) {
-                    setActiveGroup("")
-                    setMessage(`Colección «${active.name}» eliminada.`)
-                  }
-                }}>
-                Eliminar colección
-              </Button>
-            )}
         </div>
       </div>
       <small className="feedback" role="status">

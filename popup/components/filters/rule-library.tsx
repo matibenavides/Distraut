@@ -1,13 +1,11 @@
 import { useState } from "react"
 
 import { normalizeFilterValue, orderedCollections } from "../../../lib/filters"
-import {
-  removeCollection,
-  setCollectionEnabled
-} from "../../../lib/storage/collections"
+import { setCollectionEnabled } from "../../../lib/storage/collections"
 import { removeFilter, setFilterEnabled } from "../../../lib/storage/filters"
 import type { FilterType, StoredState } from "../../../types/filter"
 import type { Save } from "../../types"
+import { CollectionRemoval } from "./collection-removal"
 
 const pageSize = 4
 const individual = "individual"
@@ -92,23 +90,13 @@ export function RuleLibrary({
         </button>
       </div>
       {group && confirmDelete && (
-        <div className="row collection-removal">
-          <span role="status">
-            ¿Eliminar «{group.name}»{inOrigin.length ? " con sus filtros" : ""}?
-          </span>
-          <button onClick={() => setConfirmDelete(false)}>Cancelar</button>
-          <button
-            onClick={async () => {
-              if (
-                await save(() =>
-                  removeCollection(group.id, { onlyIfEmpty: !inOrigin.length })
-                )
-              )
-                selectOrigin("")
-            }}>
-            Eliminar
-          </button>
-        </div>
+        <CollectionRemoval
+          group={group}
+          state={state}
+          save={save}
+          onCancel={() => setConfirmDelete(false)}
+          onRemoved={() => selectOrigin("")}
+        />
       )}
       <label htmlFor="saved-search">Buscar entre los filtros guardados</label>
       <input
