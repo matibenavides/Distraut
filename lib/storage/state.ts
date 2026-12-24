@@ -20,13 +20,11 @@ export function decodeState(
     string,
     unknown
   >
-  if (options.omitStatistics) return parseStoredState(rest)
-  if ("protectedStatistics" in raw) {
-    return openStatistics(protectedStatistics).then((stats) =>
-      parseStoredState({ ...rest, statistics: stats })
-    )
-  }
-  return parseStoredState(raw)
+  if (options.omitStatistics || !("protectedStatistics" in raw))
+    return parseStoredState(rest)
+  return openStatistics(protectedStatistics).then((stats) =>
+    parseStoredState({ ...rest, statistics: stats })
+  )
 }
 
 export async function getStoredState(
@@ -103,11 +101,7 @@ export function updatePreferences(
 ): Promise<StoredState> {
   return navigator.locks.request(STORAGE_KEY, async () => {
     const raw = (await storedValue()) as Record<string, unknown> | undefined
-    const unencrypted = raw?.statistics !== undefined
-    const state = change(
-      await decodeState(raw, { omitStatistics: !unencrypted })
-    )
-    if (unencrypted) return persist(state)
+    const state = change(await decodeState(raw, { omitStatistics: true }))
     const protectedStatistics = raw?.protectedStatistics
     await chrome.storage.local.set({
       [STORAGE_KEY]:

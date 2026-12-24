@@ -20,11 +20,7 @@ export function setStatisticsEnabled(measure: boolean, now = Date.now()) {
     const privacy = { statisticsId: measure ? crypto.randomUUID() : null }
     if (!measure) return { ...state, privacy }
 
-    const statistics = state.statistics ?? {
-      videos: 0,
-      shorts: 0,
-      studyByDay: {}
-    }
+    const statistics = state.statistics ?? { studyByDay: {} }
     const session = state.session
     return {
       ...state,

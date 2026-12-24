@@ -24,8 +24,7 @@ export function startStudySession(minutes: number, breaks = false) {
       session: {
         startedAt,
         endsAt: startedAt + minutes * 60000,
-        breaks: breaks && minutes >= minimumBreakSession,
-        schedule: "distributed"
+        breaks: breaks && minutes >= minimumBreakSession
       }
     }
   })

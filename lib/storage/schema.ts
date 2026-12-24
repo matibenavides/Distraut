@@ -44,8 +44,6 @@ export function parseStoredState(stored: unknown): StoredState {
     if (
       !stats ||
       typeof stats !== "object" ||
-      !count(stats.videos) ||
-      !count(stats.shorts) ||
       !stats.studyByDay ||
       typeof stats.studyByDay !== "object" ||
       Array.isArray(stats.studyByDay) ||
@@ -90,12 +88,8 @@ export function parseStoredState(stored: unknown): StoredState {
           session.accountedThrough < session.startedAt ||
           session.accountedThrough > session.endsAt)) ||
       session.endsAt <= session.startedAt ||
-      (session.schedule !== undefined && session.schedule !== "distributed") ||
-      (session.schedule === "distributed" &&
-        (!Number.isInteger((session.endsAt - session.startedAt) / 60000) ||
-          session.endsAt - session.startedAt > 240 * 60000)) ||
-      session.endsAt - session.startedAt >
-        (session.breaks ? 275 : 240) * 60000 ||
+      !Number.isInteger((session.endsAt - session.startedAt) / 60000) ||
+      session.endsAt - session.startedAt > 240 * 60000 ||
       (session.breaks !== undefined && typeof session.breaks !== "boolean") ||
       (session.pausedAt !== undefined &&
         (!Number.isFinite(session.pausedAt) ||

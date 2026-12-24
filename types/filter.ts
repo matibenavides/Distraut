@@ -26,7 +26,7 @@ export interface StoredState {
   sessionSounds?: boolean
   pauseVideo?: boolean
   theme?: ThemeMode
-  // Absent until the user accepts basic use. Each opt-in gets a fresh local ID.
+
   privacy?: { statisticsId: string | null }
   statistics?: UsageStatistics
   collections?: FilterCollection[]
@@ -35,14 +35,11 @@ export interface StoredState {
     endsAt: number
     pausedAt?: number
     breaks?: boolean
-    schedule?: "distributed"
     accountedThrough?: number
   }
 }
 
 export interface UsageStatistics {
-  videos: number
-  shorts: number
   studyByDay: Record<string, number>
   playbackByDay?: Record<string, number>
   hidden?: {

@@ -17,8 +17,6 @@ export function settleStudyTime(
   if (cursor >= until) return state
   const statistics: UsageStatistics = {
     ...state.statistics,
-    videos: state.statistics?.videos ?? 0,
-    shorts: state.statistics?.shorts ?? 0,
     studyByDay: { ...state.statistics?.studyByDay }
   }
   const cutoff = statisticsCutoff(now)
@@ -80,8 +78,6 @@ export function retainStatistics(
   const hidden = stats.hidden
   const byWeek = hidden && recent(hidden.byWeek)
   if (
-    !stats.videos &&
-    !stats.shorts &&
     studyByDay === stats.studyByDay &&
     playbackByDay === stats.playbackByDay &&
     byWeek === hidden?.byWeek &&
@@ -92,8 +88,6 @@ export function retainStatistics(
   return {
     ...state,
     statistics: {
-      videos: 0,
-      shorts: 0,
       studyByDay,
       ...(playbackByDay && { playbackByDay }),
       ...(hidden &&

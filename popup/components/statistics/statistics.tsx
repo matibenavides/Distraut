@@ -9,7 +9,7 @@ import {
   weekDays,
   weeklyHiddenCounts
 } from "../../../lib/statistics"
-import type { StoredState } from "../../../types/filter"
+import type { StoredState, UsageStatistics } from "../../../types/filter"
 
 const progressLimit = 5 * 60 * 60000
 const studyReference = 3 * 60 * 60000
@@ -25,9 +25,7 @@ export function StatisticsPanel({
 }) {
   const [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState(localDay(now))
-  const stats = settleStudyTime(state, now).statistics ?? {
-    videos: 0,
-    shorts: 0,
+  const stats: UsageStatistics = settleStudyTime(state, now).statistics ?? {
     studyByDay: {}
   }
   const days = weekDays(now, offset)

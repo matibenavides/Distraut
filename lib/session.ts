@@ -44,24 +44,13 @@ export function getSessionTiming(
   const elapsed = Math.max(0, clock - session.startedAt)
   const duration = session.endsAt - session.startedAt
   const finished = clock >= session.endsAt
-  const distributed = session.schedule === "distributed" && session.breaks
-  const periods = distributed
-    ? focusPeriods(duration / minute, true)
-    : undefined
-  // Older sessions used 30 min of focus followed by a 5 min break.
-  const periodCount =
-    periods?.length ??
-    (session.breaks ? Math.ceil(duration / (35 * minute)) : 1)
+  const periods = focusPeriods(duration / minute, !!session.breaks)
+  const periodCount = periods.length
   let period = 1
   let boundary = session.startedAt
   let resting = false
   for (; period <= periodCount; period++) {
-    const focusMs = periods
-      ? periods[period - 1] * minute
-      : session.breaks
-        ? 30 * minute
-        : duration
-    boundary = Math.min(boundary + focusMs, session.endsAt)
+    boundary = Math.min(boundary + periods[period - 1] * minute, session.endsAt)
     if (clock < boundary || boundary === session.endsAt) break
     boundary = Math.min(boundary + breakMinutes * minute, session.endsAt)
     if (clock < boundary || boundary === session.endsAt) {

@@ -26,11 +26,7 @@ export function recordHiddenCounts(
   const week = weekDays(now)[0]
   const day = localDay(now)
   return updateState((state) => {
-    const statistics = state.statistics ?? {
-      videos: 0,
-      shorts: 0,
-      studyByDay: {}
-    }
+    const statistics = state.statistics ?? { studyByDay: {} }
     const hidden = statistics.hidden
     const previous = hidden?.byWeek[week]
     const totals = {
@@ -69,11 +65,7 @@ export function recordPlayback(
   )
     return Promise.reject(new Error("Intervalo de reproducción inválido."))
   return updateState((state) => {
-    const statistics = state.statistics ?? {
-      videos: 0,
-      shorts: 0,
-      studyByDay: {}
-    }
+    const statistics = state.statistics ?? { studyByDay: {} }
     return {
       ...state,
       statistics: {
@@ -90,14 +82,8 @@ export function recordPlayback(
 
 export function maintainStatistics() {
   return navigator.locks.request(STORAGE_KEY, async () => {
-    const raw = await storedValue()
-    const saved = await decodeState(raw)
-    if (!saved.statistics) return
+    const saved = await decodeState(await storedValue())
     const next = retainStatistics(saved)
-    if (
-      next !== saved ||
-      (raw && typeof raw === "object" && "statistics" in raw)
-    )
-      await persist(next)
+    if (next !== saved) await persist(next)
   })
 }
