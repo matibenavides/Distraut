@@ -312,7 +312,7 @@
 .folder-content .collection-removal > span {
   flex-basis: 100%;
 }
-.popup button.collection-pause[data-paused="true"] {
+.popup button.collection-options[data-paused="true"] {
   background: var(--color-warm-soft);
   color: var(--color-warm-ink);
   box-shadow: inset 0 0 0 1px var(--color-warm-border);
@@ -326,6 +326,9 @@
   padding: 0 14px 10px;
   margin-top: 12px;
   border-radius: 14px;
+}
+.collection-options {
+  flex: none;
 }
 .rule-library .types {
   background: var(--color-surface-subtle);

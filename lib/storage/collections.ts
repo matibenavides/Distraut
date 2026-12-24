@@ -18,6 +18,21 @@ import {
 } from "./filters"
 import { updatePreferences } from "./state"
 
+function validCollectionName(
+  name: string,
+  others: readonly FilterCollection[]
+): string {
+  const normalized = normalizeFilterValue(name)
+  if (!normalized) throw new Error("Escribe un nombre para la colección.")
+  if (name.trim().length > MAX_COLLECTION_NAME_LENGTH)
+    throw new Error(
+      `El nombre de la colección admite hasta ${MAX_COLLECTION_NAME_LENGTH} caracteres.`
+    )
+  if (others.some((group) => normalizeFilterValue(group.name) === normalized))
+    throw new Error(`Ya existe una colección con el nombre «${name.trim()}».`)
+  return name.trim()
+}
+
 function createCollection(
   state: StoredState,
   name: string,
@@ -29,18 +44,9 @@ function createCollection(
     createdFrom !== "channel"
   )
     throw new Error("El origen de la colección no es compatible.")
-  const groups = state.collections ?? []
-  const normalized = normalizeFilterValue(name)
-  if (!normalized) throw new Error("Escribe un nombre para la colección.")
-  if (name.trim().length > MAX_COLLECTION_NAME_LENGTH)
-    throw new Error(
-      `El nombre de la colección admite hasta ${MAX_COLLECTION_NAME_LENGTH} caracteres.`
-    )
-  if (groups.some((group) => normalizeFilterValue(group.name) === normalized))
-    throw new Error(`Ya existe una colección con el nombre «${name.trim()}».`)
   const group: FilterCollection = {
     id: crypto.randomUUID(),
-    name: name.trim(),
+    name: validCollectionName(name, state.collections ?? []),
     enabled: true
   }
   if (createdFrom !== undefined) group.createdFrom = createdFrom
@@ -59,6 +65,23 @@ export function addCollection(
       collections: [...(state.collections ?? []), group]
     }
     return selection ? assignFilters(next, selection, group) : next
+  })
+}
+
+export function renameCollection(id: string, name: string) {
+  return updatePreferences((state) => {
+    requireCollection(state, id)
+    const collections = state.collections!
+    const next = validCollectionName(
+      name,
+      collections.filter((group) => group.id !== id)
+    )
+    return {
+      ...state,
+      collections: collections.map((group) =>
+        group.id === id ? { ...group, name: next } : group
+      )
+    }
   })
 }
 
