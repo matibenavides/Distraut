@@ -1,5 +1,5 @@
 import InfoCircleOutlined from "@ant-design/icons/es/icons/InfoCircleOutlined"
-import { Button, message, Tag } from "antd"
+import { Button, Tag } from "antd"
 import { useRef, type Ref } from "react"
 
 import {
@@ -14,7 +14,10 @@ type PrivacyProps = {
   save: Save
 }
 
-export function DeleteStatistics({ busy, save }: PrivacyProps) {
+
+type DeleteProps = PrivacyProps & { onDeleted: () => void }
+
+export function DeleteStatistics({ busy, save, onDeleted }: DeleteProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -44,8 +47,7 @@ export function DeleteStatistics({ busy, save }: PrivacyProps) {
             disabled={busy}
             onClick={async () => {
               dialog.current?.close()
-              if (await save(clearStatistics))
-                message.success("Estadísticas eliminadas")
+              if (await save(clearStatistics)) onDeleted()
             }}>
             Eliminar
           </Button>
@@ -117,9 +119,10 @@ export function StatisticsPrivacy({
   busy,
   error,
   save,
+  onDeleted,
   close,
   onActivate
-}: PrivacyProps & {
+}: DeleteProps & {
   enabled: boolean
   hasStatistics: boolean
   aboutLink: Ref<HTMLButtonElement>
@@ -185,7 +188,9 @@ export function StatisticsPrivacy({
       </div>
       <div className="row statistics-footer">
         {onActivate && <small>Primero activa Distraut en Sesión.</small>}
-        {hasStatistics && <DeleteStatistics busy={busy} save={save} />}
+        {hasStatistics && (
+          <DeleteStatistics busy={busy} save={save} onDeleted={onDeleted} />
+        )}
         {onActivate ? (
           <Button onClick={onActivate}>Ir a Sesión</Button>
         ) : (

@@ -1,7 +1,7 @@
 import CoffeeOutlined from "@ant-design/icons/es/icons/CoffeeOutlined"
 import FireOutlined from "@ant-design/icons/es/icons/FireOutlined"
 import MehOutlined from "@ant-design/icons/es/icons/MehOutlined"
-import { ConfigProvider, Switch, Tabs } from "antd"
+import { ConfigProvider, message, Switch, Tabs } from "antd"
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -15,6 +15,7 @@ import {
   setFilteringEnabled,
   setShortsHidden,
   setSuggestedHidden,
+  setTheme,
   subscribeToStoredState,
   useUntimedFiltering
 } from "../lib/storage"
@@ -40,7 +41,9 @@ applyInitialTheme()
 
 function IndexPopup() {
   const [state, setState] = useState<StoredState>()
-  const { resolvedTheme, systemTheme } = useThemeMode(state?.theme)
+  const { pinnedTheme, resolvedTheme, systemTheme, setPinnedTheme } =
+    useThemeMode(!!state, state?.theme)
+  const [notice, noticeHolder] = message.useMessage()
   const [tab, setTab] = useState("session")
   const [error, setError] = useState("")
   const [canReset, setCanReset] = useState(false)
@@ -149,6 +152,22 @@ function IndexPopup() {
       setBusy(false)
     }
   }
+
+  async function toggleTheme() {
+    const next = resolvedTheme === "dark" ? "light" : "dark"
+    const pinned = next === systemTheme ? undefined : next
+    setPinnedTheme(pinned)
+    setError("")
+    try {
+      await setTheme(pinned)
+    } catch (err) {
+      setPinnedTheme(state?.theme)
+      setError(
+        err instanceof Error ? err.message : "No se pudo guardar el cambio."
+      )
+    }
+  }
+  const statisticsDeleted = () => void notice.success("Estadísticas eliminadas")
   const feedback = (
     <>
       {error && (
@@ -170,9 +189,16 @@ function IndexPopup() {
   if (!state)
     return (
       <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
+        {noticeHolder}
         <main className="popup">
           {feedback}
-          {canReset && <DeleteStatistics busy={busy} save={save} />}
+          {canReset && (
+            <DeleteStatistics
+              busy={busy}
+              save={save}
+              onDeleted={statisticsDeleted}
+            />
+          )}
         </main>
       </ConfigProvider>
     )
@@ -202,7 +228,8 @@ function IndexPopup() {
             save={save}
             now={now}
             resolvedTheme={resolvedTheme}
-            systemTheme={systemTheme}
+            themePinned={pinnedTheme !== undefined}
+            toggleTheme={toggleTheme}
           />
           {!state.privacy ? (
             <Activation busy={busy} save={save} />
@@ -315,6 +342,7 @@ function IndexPopup() {
   )
   return (
     <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
+      {noticeHolder}
       <main
         className="popup"
         onKeyDown={(event) => {
@@ -378,6 +406,7 @@ function IndexPopup() {
                         busy={busy}
                         error={error}
                         save={save}
+                        onDeleted={statisticsDeleted}
                         close={(saved) => {
                           if (!saved && offerStatistics) setTab("session")
                           setPrivacyOpen(false)

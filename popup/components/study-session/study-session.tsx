@@ -20,7 +20,6 @@ import {
   setPauseVideo,
   setSessionSounds,
   setStudySessionPaused,
-  setTheme,
   startStudySession
 } from "../../../lib/storage"
 import type { StoredState, ThemeMode } from "../../../types/filter"
@@ -34,13 +33,15 @@ export function StudySession({
   save,
   now,
   resolvedTheme,
-  systemTheme
+  themePinned,
+  toggleTheme
 }: {
   state: StoredState
   save: Save
   now: number
   resolvedTheme: ThemeMode
-  systemTheme: ThemeMode
+  themePinned: boolean
+  toggleTheme: () => void
 }) {
   const [minutes, setMinutes] = useState<number | null>(30)
   const [includeBreaks, setIncludeBreaks] = useState(true)
@@ -49,7 +50,6 @@ export function StudySession({
   const SoundIcon = sounds ? SoundOutlined : MutedOutlined
   const dark = resolvedTheme === "dark"
   const ThemeIcon = dark ? MoonOutlined : SunOutlined
-  const themePinned = state.theme !== undefined
   const themeTitle = dark
     ? themePinned
       ? "Tema noche fijado. Cambiar a día"
@@ -95,10 +95,7 @@ export function StudySession({
               aria-label="Modo noche"
               aria-pressed={dark}
               title={themeTitle}
-              onClick={() => {
-                const next: ThemeMode = dark ? "light" : "dark"
-                save(() => setTheme(next === systemTheme ? undefined : next))
-              }}>
+              onClick={toggleTheme}>
               <ThemeIcon key={resolvedTheme} aria-hidden="true" />
             </Button>
             <Button

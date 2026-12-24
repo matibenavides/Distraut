@@ -1,12 +1,12 @@
 import { theme as antdTheme, type ThemeConfig } from "antd"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 
 import type { ThemeMode } from "../types/filter"
 
 const THEME_CACHE_KEY = "distraut-theme"
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)"
 
-// Debe mantenerse sincronizado con :root y :root[data-theme="dark"] en popup/styles/tokens.css.
+
 export const themePalettes = {
   light: {
     colorPrimary: "#126e87",
@@ -61,46 +61,53 @@ function readCachedTheme(): ThemeMode | undefined {
   }
 }
 
-function applyDocumentTheme(theme?: ThemeMode) {
-  if (typeof document === "undefined") return
-  if (theme) document.documentElement.dataset.theme = theme
-  else delete document.documentElement.dataset.theme
+function readSystemTheme(): ThemeMode {
+  return window.matchMedia(DARK_MEDIA_QUERY).matches ? "dark" : "light"
+}
+
+function applyDocumentTheme(theme: ThemeMode) {
+  const root = document.documentElement
+  if (root.dataset.theme === theme) return
+  root.dataset.theme = theme
+
+  root.dataset.themeSwitching = ""
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => delete root.dataset.themeSwitching)
+  )
 }
 
 export function applyInitialTheme() {
-  applyDocumentTheme(readCachedTheme())
+  applyDocumentTheme(readCachedTheme() ?? readSystemTheme())
 }
 
-export function useThemeMode(storedTheme?: ThemeMode) {
-  const [systemDark, setSystemDark] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia(DARK_MEDIA_QUERY).matches
-      : false
-  )
+
+export function useThemeMode(loaded: boolean, storedTheme?: ThemeMode) {
+  const [pinnedTheme, setPinnedTheme] = useState(readCachedTheme)
+  const [systemTheme, setSystemTheme] = useState(readSystemTheme)
+  const resolvedTheme = pinnedTheme ?? systemTheme
 
   useEffect(() => {
     const media = window.matchMedia(DARK_MEDIA_QUERY)
-    setSystemDark(media.matches)
-    const onChange = (event: MediaQueryListEvent) =>
-      setSystemDark(event.matches)
-    media.addEventListener("change", onChange)
-    return () => media.removeEventListener("change", onChange)
+    const update = () => setSystemTheme(media.matches ? "dark" : "light")
+    update()
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
   }, [])
 
-  useEffect(() => {
-    applyDocumentTheme(storedTheme)
+  useLayoutEffect(() => {
+    if (loaded) setPinnedTheme(storedTheme)
+  }, [loaded, storedTheme])
+
+
+  useLayoutEffect(() => applyDocumentTheme(resolvedTheme), [resolvedTheme])
+
+  useLayoutEffect(() => {
     try {
-      if (storedTheme) localStorage.setItem(THEME_CACHE_KEY, storedTheme)
+      if (pinnedTheme) localStorage.setItem(THEME_CACHE_KEY, pinnedTheme)
       else localStorage.removeItem(THEME_CACHE_KEY)
     } catch {
-      // Ignore storage access errors in restricted contexts.
     }
-  }, [storedTheme])
+  }, [pinnedTheme])
 
-  const systemTheme: ThemeMode = systemDark ? "dark" : "light"
-  const effectiveTheme = storedTheme ?? readCachedTheme()
-  return {
-    systemTheme,
-    resolvedTheme: effectiveTheme ?? systemTheme
-  }
+  return { pinnedTheme, resolvedTheme, systemTheme, setPinnedTheme }
 }

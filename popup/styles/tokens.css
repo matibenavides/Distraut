@@ -23,7 +23,7 @@
   color-scheme: light dark;
 
   /* Tipografía y radios */
-  --font-sans: "Scope One";
+  --font-sans: "Scope One", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -91,57 +91,15 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    /* Noche: Black Basalt / Bone / Glacier Blue */
-    --color-text: #f0f3f5;
-    --color-text-muted: #a3b6c2;
-    --color-text-on-dark: #f0f3f5;
-    --color-text-on-dark-muted: #c2ced6;
 
-    --color-bg: #0b1013;
-    --color-surface: #131b20;
-    --color-surface-subtle: #253641;
-    --color-surface-finished: #1e3e48;
+:root:not([data-theme]) {
+  --color-bg: Canvas;
+}
 
-    --color-secondary: #261d2d;
-    --color-secondary-strong: #35293d;
-    --color-secondary-border: #6b527a;
-    --color-secondary-ink: #e7e0eb;
-    --color-secondary-button: #503d5c;
-    --color-secondary-chart: #b6a3c2;
-
-    --color-primary: #1aa5cb;
-    --color-primary-hover: #4ac6e8;
-    --color-primary-ink: #78d4ed;
-    --color-primary-text: #031217;
-    --color-primary-surface: #0f1f24;
-    --color-primary-surface-hover: #1e3e48;
-
-    --color-accent: #1aa5cb;
-    --color-accent-ink: #d2f1f9;
-    --color-accent-soft: #0c495a;
-    --color-accent-border: #1793b5;
-    --color-accent-surface: #06252d;
-    --color-accent-bright: #4ac6e8;
-
-    --color-border: #253641;
-    --color-border-strong: #385161;
-
-    --color-paused: #e8b85b;
-    --color-paused-surface: #2f2617;
-    --color-warm-soft: #2a241c;
-    --color-warm-active: #3a3126;
-    --color-warm-border: #6e5f4b;
-    --color-warm-ink: #e5d8c5;
-    --color-danger: #f28b9c;
-
-    --color-scrollbar: #526a7a;
-    --color-scrollbar-accent: #4a9cb5;
-    --color-backdrop: rgb(3 10 14 / 65%);
-    --color-on-dark-track: #ffffff2e;
-    --color-on-dark-badge: #ffffff26;
-  }
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 :root[data-theme="dark"] {
