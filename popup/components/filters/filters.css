@@ -336,12 +336,31 @@
   padding: 3px;
 }
 .rule-library .types button {
-  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 108px;
+  padding: 5px 5px 5px 10px;
+}
+.type-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .rule-library .types button[aria-pressed="true"] {
   border-radius: 6px;
   background: var(--color-primary);
   color: var(--color-primary-text);
+}
+.types button[aria-pressed="true"] .type-count {
+  background: var(--color-primary-text);
+  color: var(--color-primary);
 }
 .rule-library .rules li {
   min-height: 52px;

@@ -195,8 +195,10 @@ export function RuleLibrary({
                 setType(kind)
                 setPage(0)
               }}>
-              {kind === "keyword" ? "Palabras" : "Canales"} ·{" "}
-              {inOrigin.filter((r) => r.type === kind).length}
+              {kind === "keyword" ? "Palabras" : "Canales"}{" "}
+              <span className="type-count">
+                {inOrigin.filter((r) => r.type === kind).length}
+              </span>
             </button>
           ))}
         </div>
