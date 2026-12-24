@@ -3,7 +3,7 @@ import { createVideoMatcher } from "./matching"
 import { isConcentrating } from "./session"
 
 const VIDEO_CARD_SELECTOR = [
-  "ytd-rich-grid-renderer ytd-rich-item-renderer[lockup]",
+  "ytd-rich-grid-renderer ytd-rich-item-renderer",
   "ytd-search ytd-video-renderer[is-search]",
   "ytd-watch-next-secondary-results-renderer yt-lockup-view-model"
 ].join(", ")
@@ -26,9 +26,11 @@ export function readVideoMetadata(card: Element): VideoMetadata {
   const titleElement = card.querySelector(
     "h3.ytLockupMetadataViewModelHeadingReset, #video-title"
   )
-  const channelElement = card.querySelector(
-    ".ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelMetadataText, ytd-channel-name a"
-  )
+  const channelElement = card.closest('ytd-browse[page-subtype="channels"]')
+    ? null
+    : card.querySelector(
+        ".ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelMetadataText, ytd-channel-name a"
+      )
 
   return {
     title:
@@ -134,7 +136,7 @@ export function observeVideoChanges(
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["title", "href", "lockup", "is-search"]
+    attributeFilter: ["title", "href", "is-search"]
   })
   document.addEventListener("yt-navigate-finish", schedule)
 
