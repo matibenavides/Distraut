@@ -16,23 +16,15 @@ const studyReference = 3 * 60 * 60000
 
 export function StatisticsPanel({
   state,
-  error,
   now,
   openPrivacy
 }: {
-  state?: StoredState
-  error: string
+  state: StoredState
   now: number
   openPrivacy: () => void
 }) {
   const [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState(localDay(now))
-  if (!state)
-    return (
-      <p role={error ? "alert" : "status"}>
-        {error || "Cargando estadísticas…"}
-      </p>
-    )
   const stats = settleStudyTime(state, now).statistics ?? {
     videos: 0,
     shorts: 0,
@@ -226,10 +218,6 @@ export function StatisticsPanel({
             ›
           </Button>
         </div>
-        {/* <small className="chart-scale">
-          Escala común: 5 h por día. La marca violeta aparece al alcanzar 3 h de
-          concentración. El signo + indica tiempo por encima de la escala.
-        </small> */}
         {!hasActivity && (
           <p className="week-empty" role="status">
             {state.privacy?.statisticsId
@@ -262,10 +250,6 @@ export function StatisticsPanel({
           <small>Sin registro</small>
         )}
       </div>
-      {/* <p className="statistics-note">
-        YouTube suma el tiempo reproduciendo de cada pestaña, incluso en segundo
-        plano. Concentración excluye pausas y descansos. Las fechas son locales.
-      </p> */}
     </div>
   )
 }

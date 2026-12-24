@@ -2,7 +2,7 @@
   "name": "distraut",
   "displayName": "Distraut",
   "version": "0.0.1",
-  "description": " Oculta videos con palabras clave, agregando sesiones de estudios",
+  "description": "Oculta videos de YouTube por palabras clave o canales y organiza sesiones de estudio con descansos",
   "author": "Matias Benavides",
   "scripts": {
     "dev": "plasmo dev",

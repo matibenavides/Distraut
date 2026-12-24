@@ -91,7 +91,6 @@
   color-scheme: light;
 }
 
-
 :root:not([data-theme]) {
   --color-bg: Canvas;
 }

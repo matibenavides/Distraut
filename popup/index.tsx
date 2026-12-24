@@ -16,8 +16,8 @@ import {
   setShortsHidden,
   setSuggestedHidden,
   setTheme,
-  subscribeToStoredState,
-  useUntimedFiltering
+  startUntimedFiltering,
+  subscribeToStoredState
 } from "../lib/storage"
 import type { StoredState } from "../types/filter"
 import { AddFilter } from "./components/filters/add-filter"
@@ -221,73 +221,67 @@ function IndexPopup() {
   const sessionPanel = (
     <>
       {feedback}
-      {state && (
-        <fieldset disabled={busy} aria-busy={busy}>
-          <StudySession
-            state={state}
-            save={save}
-            now={now}
-            resolvedTheme={resolvedTheme}
-            themePinned={pinnedTheme !== undefined}
-            toggleTheme={toggleTheme}
-          />
-          {!state.privacy ? (
-            <Activation busy={busy} save={save} />
-          ) : (
-            <>
-              <div className="filter-control row">
-                <label htmlFor="filtering">Habilitar filtros de YouTube</label>
-                <Switch
-                  id="filtering"
-                  checked={state.enabled && !expired}
-                  disabled={busy}
-                  onChange={(enabled) =>
-                    save(() =>
-                      enabled && expired
-                        ? useUntimedFiltering()
-                        : setFilteringEnabled(enabled)
-                    )
-                  }
-                />
-              </div>
-              {(timing?.paused || timing?.resting) && (
-                <small>
-                  La sesión reactivará los filtros habilitados al volver a
-                  concentración.
-                </small>
-              )}
-              <div className="filter-control row">
-                <label htmlFor="hide-shorts">Ocultar Shorts</label>
-                <Switch
-                  id="hide-shorts"
-                  checked={state.hideShorts ?? false}
-                  disabled={busy}
-                  aria-describedby="shorts-help"
-                  onChange={(hidden) => save(() => setShortsHidden(hidden))}
-                />
-              </div>
-              {/* <small id="shorts-help">
-            Independiente de los filtros y de la sesión de estudio.
-          </small> */}
-              <div className="filter-control row">
-                <label htmlFor="hide-suggested">Ocultar videos sugeridos</label>
-                <Switch
-                  id="hide-suggested"
-                  checked={!!state.hideSuggested || suggestedBySession}
-                  disabled={busy || suggestedBySession}
-                  aria-describedby="suggested-help"
-                  onChange={(hidden) => save(() => setSuggestedHidden(hidden))}
-                />
-              </div>
-              <small id="suggested-help">
-                {suggestedBySession
-                  ? "Activo por la sesión. Al pausar o finalizar se recupera tu selección independiente."
-                  : "Oculta el panel junto al reproductor."}
+      <fieldset disabled={busy} aria-busy={busy}>
+        <StudySession
+          state={state}
+          save={save}
+          now={now}
+          resolvedTheme={resolvedTheme}
+          themePinned={pinnedTheme !== undefined}
+          toggleTheme={toggleTheme}
+        />
+        {!state.privacy ? (
+          <Activation busy={busy} save={save} />
+        ) : (
+          <>
+            <div className="filter-control row">
+              <label htmlFor="filtering">Habilitar filtros de YouTube</label>
+              <Switch
+                id="filtering"
+                checked={state.enabled && !expired}
+                disabled={busy}
+                onChange={(enabled) =>
+                  save(() =>
+                    enabled && expired
+                      ? startUntimedFiltering()
+                      : setFilteringEnabled(enabled)
+                  )
+                }
+              />
+            </div>
+            {(timing?.paused || timing?.resting) && (
+              <small>
+                La sesión reactivará los filtros habilitados al volver a
+                concentración.
               </small>
-            </>
-          )}
-        </fieldset>
-      )}
+            )}
+            <div className="filter-control row">
+              <label htmlFor="hide-shorts">Ocultar Shorts</label>
+              <Switch
+                id="hide-shorts"
+                checked={state.hideShorts ?? false}
+                disabled={busy}
+                onChange={(hidden) => save(() => setShortsHidden(hidden))}
+              />
+            </div>
+            <div className="filter-control row">
+              <label htmlFor="hide-suggested">Ocultar videos sugeridos</label>
+              <Switch
+                id="hide-suggested"
+                checked={!!state.hideSuggested || suggestedBySession}
+                disabled={busy || suggestedBySession}
+                aria-describedby="suggested-help"
+                onChange={(hidden) => save(() => setSuggestedHidden(hidden))}
+              />
+            </div>
+            <small id="suggested-help">
+              {suggestedBySession
+                ? "Activo por la sesión. Al pausar o finalizar se recupera tu selección independiente."
+                : "Oculta el panel junto al reproductor."}
+            </small>
+          </>
+        )}
+      </fieldset>
     </>
   )
   const filterPanel = (
@@ -308,36 +302,34 @@ function IndexPopup() {
         </>
       )}
       {feedback}
-      {state && (
-        <fieldset disabled={busy} aria-busy={busy}>
-          {managing ? (
-            <RuleLibrary state={state} save={save} />
-          ) : (
-            <section
-              ref={filterWorkspace}
-              tabIndex={-1}
-              className="filter-workspace footer-layout"
-              aria-label="Palabras y canales ocultos">
-              <AddFilter
-                state={state}
-                save={save}
-                busy={busy}
-                onManage={() => setManaging(true)}
-                actions={
-                  <div className="filter-heading-actions">
-                    <FeedSuggestions
-                      onActivate={goToActivation}
-                      busy={busy}
-                      collections={state.collections}
-                    />
-                    <CollectionJsonMenu state={state} save={save} busy={busy} />
-                  </div>
-                }
-              />
-            </section>
-          )}
-        </fieldset>
-      )}
+      <fieldset disabled={busy} aria-busy={busy}>
+        {managing ? (
+          <RuleLibrary state={state} save={save} />
+        ) : (
+          <section
+            ref={filterWorkspace}
+            tabIndex={-1}
+            className="filter-workspace footer-layout"
+            aria-label="Palabras y canales ocultos">
+            <AddFilter
+              state={state}
+              save={save}
+              busy={busy}
+              onManage={() => setManaging(true)}
+              actions={
+                <div className="filter-heading-actions">
+                  <FeedSuggestions
+                    onActivate={goToActivation}
+                    busy={busy}
+                    collections={state.collections}
+                  />
+                  <CollectionJsonMenu state={state} save={save} busy={busy} />
+                </div>
+              }
+            />
+          </section>
+        )}
+      </fieldset>
     </>
   )
   return (
@@ -390,7 +382,6 @@ function IndexPopup() {
                       <div className="statistics-content" hidden={privacyOpen}>
                         <StatisticsPanel
                           state={state}
-                          error={error}
                           now={now}
                           openPrivacy={() => setPrivacyOpen(true)}
                         />

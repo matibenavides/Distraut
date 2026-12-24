@@ -14,7 +14,6 @@ type PrivacyProps = {
   save: Save
 }
 
-
 type DeleteProps = PrivacyProps & { onDeleted: () => void }
 
 export function DeleteStatistics({ busy, save, onDeleted }: DeleteProps) {

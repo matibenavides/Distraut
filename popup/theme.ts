@@ -6,7 +6,6 @@ import type { ThemeMode } from "../types/filter"
 const THEME_CACHE_KEY = "distraut-theme"
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)"
 
-
 export const themePalettes = {
   light: {
     colorPrimary: "#126e87",
@@ -27,6 +26,7 @@ export const themePalettes = {
   },
   dark: {
     colorPrimary: "#1aa5cb",
+    colorPrimaryHover: "#4ac6e8",
     colorSuccess: "#1aa5cb",
     colorError: "#f28b9c",
     colorTextBase: "#f0f3f5",
@@ -44,10 +44,15 @@ export const themePalettes = {
   }
 } as const
 
+
+const nightAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
+  ...antdTheme.darkAlgorithm(seed, map),
+  colorPrimary: seed.colorPrimary
+})
+
 export function getPopupTheme(mode: ThemeMode): ThemeConfig {
   return {
-    algorithm:
-      mode === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+    algorithm: mode === "dark" ? nightAlgorithm : antdTheme.defaultAlgorithm,
     token: themePalettes[mode]
   }
 }
@@ -80,7 +85,6 @@ export function applyInitialTheme() {
   applyDocumentTheme(readCachedTheme() ?? readSystemTheme())
 }
 
-
 export function useThemeMode(loaded: boolean, storedTheme?: ThemeMode) {
   const [pinnedTheme, setPinnedTheme] = useState(readCachedTheme)
   const [systemTheme, setSystemTheme] = useState(readSystemTheme)
@@ -98,15 +102,13 @@ export function useThemeMode(loaded: boolean, storedTheme?: ThemeMode) {
     if (loaded) setPinnedTheme(storedTheme)
   }, [loaded, storedTheme])
 
-
   useLayoutEffect(() => applyDocumentTheme(resolvedTheme), [resolvedTheme])
 
   useLayoutEffect(() => {
     try {
       if (pinnedTheme) localStorage.setItem(THEME_CACHE_KEY, pinnedTheme)
       else localStorage.removeItem(THEME_CACHE_KEY)
-    } catch {
-    }
+    } catch {}
   }, [pinnedTheme])
 
   return { pinnedTheme, resolvedTheme, systemTheme, setPinnedTheme }

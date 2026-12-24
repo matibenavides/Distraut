@@ -1,10 +1,6 @@
 .weekly-statistics {
   font-variant-numeric: tabular-nums;
 }
-.weekly-intro {
-  margin-top: 4px;
-  font-size: 13px;
-}
 .week-navigation {
   display: flex;
   align-items: center;
@@ -176,11 +172,6 @@
 .hidden-summary small {
   font-size: 11px;
 }
-/* .weekly-statistics .statistics-note {
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 12px;
-} */
 .week-empty {
   margin-top: 4px;
   font-size: 12px;

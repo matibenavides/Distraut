@@ -135,7 +135,7 @@ export function FeedSuggestions({
               : "No hay sugerencias. Abre Inicio de YouTube o una búsqueda con videos cargados y vuelve a escanear."}
           </p>
         )}
-        {choices.length > 0 && (
+        {result && choices.length > 0 && (
           <>
             <p>
               Encontramos sugerencias en {result.videos}{" "}

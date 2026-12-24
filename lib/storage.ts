@@ -12,7 +12,11 @@ import {
   MAX_COLLECTION_NAME_LENGTH,
   normalizeFilterValue
 } from "./filters"
-import { minimumBreakSession } from "./session"
+import {
+  maximumSessionMinutes,
+  minimumBreakSession,
+  minimumSessionMinutes
+} from "./session"
 import {
   addPlaybackInterval,
   localDay,
@@ -496,8 +500,16 @@ export function setTheme(theme?: ThemeMode) {
 }
 
 export function startStudySession(minutes: number, breaks = false) {
-  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240)
-    return Promise.reject(new Error("Elige una duración de 1 a 240 minutos."))
+  if (
+    !Number.isInteger(minutes) ||
+    minutes < minimumSessionMinutes ||
+    minutes > maximumSessionMinutes
+  )
+    return Promise.reject(
+      new Error(
+        `Elige una duración de ${minimumSessionMinutes} a ${maximumSessionMinutes} minutos.`
+      )
+    )
   return updateState((state) => {
     const startedAt = Date.now()
     return {
@@ -544,7 +556,7 @@ export function endStudySession() {
   return updateState(({ session, ...state }) => ({ ...state, enabled: false }))
 }
 
-export function useUntimedFiltering() {
+export function startUntimedFiltering() {
   return updateState(({ session, ...state }) => ({ ...state, enabled: true }))
 }
 

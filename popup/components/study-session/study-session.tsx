@@ -13,6 +13,7 @@ import {
   getSessionTiming,
   maximumSessionMinutes,
   minimumBreakSession,
+  minimumSessionMinutes,
   sessionPhaseLabels
 } from "../../../lib/session"
 import {
@@ -62,7 +63,7 @@ export function StudySession({
   const validMinutes =
     minutes !== null &&
     Number.isInteger(minutes) &&
-    minutes >= 5 &&
+    minutes >= minimumSessionMinutes &&
     minutes <= maximumSessionMinutes
   const allowBreaks = validMinutes && minutes >= minimumBreakSession
   const label =

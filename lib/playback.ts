@@ -1,4 +1,7 @@
-// Count elapsed playback per tab; background visibility does not change this clock.
+
+const maxInterval = 2 * 60000
+
+
 export function observePlayback(
   document: Document,
   write: (start: number, end: number) => Promise<unknown>,
@@ -11,7 +14,7 @@ export function observePlayback(
     if (since !== undefined && end > since) {
       const start = since
       since = end
-      write(start, end).catch((error) =>
+      write(start, Math.min(end, start + maxInterval)).catch((error) =>
         console.error("Distraut: no se pudo guardar la reproducción.", error)
       )
     }
