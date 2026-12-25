@@ -1,0 +1,239 @@
+@font-face {
+  font-family: "Scope One";
+  font-display: swap;
+  src: url("fuentes/scope-one-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: "Scope One";
+  font-display: swap;
+  src: url("fuentes/scope-one-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+
+:root {
+  color-scheme: light dark;
+  --texto: #0a161b;
+  --suave: #4d6671;
+  --fondo: #f3f8fa;
+  --superficie: #ffffff;
+  --linea: #c5d9e1;
+  --principal: #07566c;
+  --secundario: #efebfa;
+  --secundario-texto: #4b3a87;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --texto: #eef6f9;
+    --suave: #a2b9c3;
+    --fondo: #0a1215;
+    --superficie: #121d22;
+    --linea: #263d47;
+    --principal: #84d8ee;
+    --secundario: #262040;
+    --secundario-texto: #dfd8f7;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 20px;
+}
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font:
+    1.0625rem/1.6 "Scope One",
+    Georgia,
+    serif;
+}
+header,
+main,
+footer {
+  max-width: 1060px;
+  margin: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+header,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-block: 22px;
+}
+footer {
+  border-top: 1px solid var(--linea);
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--principal);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.marca img {
+  width: 34px;
+  height: 34px;
+}
+h1,
+h2 {
+  margin: 0;
+  color: var(--texto);
+  font-weight: 400;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+}
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+p {
+  max-width: 62ch;
+  margin: 0.8em 0 0;
+}
+ul,
+ol {
+  max-width: 62ch;
+  margin: 0.8em 0 0;
+  padding-left: 1.3rem;
+}
+li + li {
+  margin-top: 0.45em;
+}
+li::marker {
+  color: var(--principal);
+}
+a {
+  color: var(--principal);
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 3px solid var(--principal);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.nota {
+  color: var(--suave);
+}
+
+/* Portada */
+.funcion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: center;
+  gap: clamp(28px, 6vw, 80px);
+  padding-block: clamp(36px, 6vw, 68px);
+  border-top: 1px solid var(--linea);
+}
+.inicio {
+  border-top: 0;
+  padding-top: clamp(20px, 4vw, 48px);
+}
+.inicio p {
+  font-size: 1.2rem;
+}
+.funcion img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+}
+.texto {
+  padding-block: clamp(32px, 5vw, 52px);
+  border-top: 1px solid var(--linea);
+}
+
+/* Política */
+.politica .intro {
+  padding-block: clamp(20px, 4vw, 48px) 34px;
+  border-bottom: 1px solid var(--linea);
+}
+.politica .intro p {
+  font-size: 1.15rem;
+}
+.politica .layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 72px);
+}
+.politica nav {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  padding-block: 34px;
+  font-size: 0.9375rem;
+}
+.politica nav a {
+  text-decoration: none;
+}
+.politica nav a:hover {
+  text-decoration: underline;
+}
+.politica section {
+  padding-block: 34px;
+}
+.politica section + section {
+  border-top: 1px solid var(--linea);
+}
+.politica dl {
+  max-width: 62ch;
+  margin-bottom: 0;
+}
+.politica dt {
+  font-weight: 700;
+}
+.politica dd {
+  margin: 0.2em 0 0;
+}
+.politica dd + dt {
+  margin-top: 1em;
+}
+.politica .note {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--secundario);
+  color: var(--secundario-texto);
+}
+
+@media (max-width: 760px) {
+  .funcion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .funcion picture {
+    max-width: 380px;
+  }
+  .politica .layout {
+    display: block;
+  }
+  .politica nav {
+    position: static;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--linea);
+  }
+}
+@media print {
+  nav,
+  footer {
+    display: none;
+  }
+  .politica .layout {
+    display: block;
+  }
+}
