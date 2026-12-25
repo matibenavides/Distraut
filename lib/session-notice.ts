@@ -1,8 +1,5 @@
 import type { ThemeMode } from "../types/filter"
-import {
-  transitionMessages,
-  type SessionTransition
-} from "./session-transition"
+import { transitionMessage, type SessionTransition } from "./session-transition"
 
 export function createSessionNotice(document: Document) {
   const notice = document.createElement("div")
@@ -33,7 +30,7 @@ export function createSessionNotice(document: Document) {
     if (document.hidden) clear()
   })
 
-  function show(phase: SessionTransition, pauseVideo = true) {
+  function show(phase: SessionTransition, pauseVideo = true, rest?: number) {
     if (document.visibilityState !== "visible") return false
     if (pauseVideo && (phase === "break" || phase === "finished")) {
       const players = document.querySelectorAll<HTMLVideoElement>(
@@ -51,7 +48,7 @@ export function createSessionNotice(document: Document) {
       return false
     clearTimeout(timeout)
     mount()
-    notice.textContent = transitionMessages[phase]
+    notice.textContent = transitionMessage(phase, rest)
     timeout = setTimeout(clear, 6000)
     return true
   }

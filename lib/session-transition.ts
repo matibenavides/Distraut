@@ -1,13 +1,16 @@
 import type { StoredState } from "../types/filter"
-import { getSessionTiming } from "./session"
+import { breakMinutes, getSessionTiming } from "./session"
 
-export const transitionMessages = {
-  break: "Comienza tu descanso de 5 minutos.",
-  focus: "Vuelves a concentración.",
-  finished: "Sesión de estudio finalizada."
+export type SessionTransition = "break" | "focus" | "finished"
+
+export function transitionMessage(
+  phase: SessionTransition,
+  rest = breakMinutes
+): string {
+  if (phase === "focus") return "Vuelves a concentración."
+  if (phase === "finished") return "Sesión de estudio finalizada."
+  return `Comienza tu descanso de ${rest} ${rest === 1 ? "minuto" : "minutos"}.`
 }
-
-export type SessionTransition = keyof typeof transitionMessages
 
 export interface SessionBoundary {
   start: number

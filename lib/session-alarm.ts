@@ -2,7 +2,7 @@ import audioPage from "url:../audio/session.html"
 
 import {
   sessionTransitionPlan,
-  transitionMessages,
+  transitionMessage,
   type SessionBoundary,
   type SessionTransition
 } from "./session-transition"
@@ -34,7 +34,7 @@ async function showNotice(phase: SessionTransition, boundary: SessionBoundary) {
     type: "basic",
     iconUrl: chrome.runtime.getURL(chrome.runtime.getManifest().icons!["128"]),
     title: "Distraut",
-    message: transitionMessages[phase],
+    message: transitionMessage(phase, state.session?.pace?.rest),
     silent: true
   })
 }
