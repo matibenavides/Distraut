@@ -113,12 +113,19 @@ export function StatisticsPanel({
             <Tooltip
               key={day}
               title={
-                dateLabel(day) +
-                ": " +
-                formatTime(playback(day)) +
-                " YouTube · " +
-                formatTime(study(day)) +
-                " concentración"
+                <div className="day-tooltip">
+                  <strong>{dateLabel(day)}</strong>
+                  <span>
+                    <i className="playback-dot" />
+                    YouTube
+                  </span>
+                  <b>{formatTime(playback(day))}</b>
+                  <span>
+                    <i className="study-dot" />
+                    Concentración
+                  </span>
+                  <b>{formatTime(study(day))}</b>
+                </div>
               }>
               <button
                 className="week-day"

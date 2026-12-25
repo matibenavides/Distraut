@@ -28,12 +28,12 @@
   margin-left: auto;
   padding: 0 4px;
 }
-.chart-legend span {
+:is(.chart-legend, .day-tooltip) span {
   display: inline-flex;
   gap: 6px;
   align-items: center;
 }
-.chart-legend i {
+:is(.chart-legend, .day-tooltip) i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -108,6 +108,26 @@
   color: var(--color-primary-ink);
   font-size: 11px;
   margin-top: 4px;
+}
+.day-tooltip {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  padding: 2px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.day-tooltip strong {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.day-tooltip span {
+  color: var(--color-text-muted);
+}
+.day-tooltip b {
+  text-align: end;
 }
 .day-name {
   font-size: 11px;

@@ -51,9 +51,16 @@ const nightAlgorithm: typeof antdTheme.darkAlgorithm = (seed, map) => ({
 })
 
 export function getPopupTheme(mode: ThemeMode): ThemeConfig {
+  const palette = themePalettes[mode]
   return {
     algorithm: mode === "dark" ? nightAlgorithm : antdTheme.defaultAlgorithm,
-    token: themePalettes[mode]
+    token: palette,
+    components: {
+      Tooltip: {
+        colorBgSpotlight: palette.colorBgElevated,
+        colorTextLightSolid: palette.colorText
+      }
+    }
   }
 }
 
