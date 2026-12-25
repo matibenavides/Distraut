@@ -223,14 +223,7 @@ function IndexPopup() {
       {feedback}
       <fieldset disabled={busy} aria-busy={busy}>
         <StudySession state={state} save={save} now={now} />
-        <div className="youtube-heading row">
-          <h2>Contenido de YouTube</h2>
-          <ThemeToggle
-            resolvedTheme={resolvedTheme}
-            themePinned={pinnedTheme !== undefined}
-            toggleTheme={toggleTheme}
-          />
-        </div>
+        <h2 className="youtube-heading">Contenido de YouTube</h2>
         {!state.privacy ? (
           <Activation busy={busy} save={save} />
         ) : (
@@ -365,6 +358,11 @@ function IndexPopup() {
               <h1 ref={sessionHeading} tabIndex={-1}>
                 Distraut
               </h1>
+              <ThemeToggle
+                resolvedTheme={resolvedTheme}
+                themePinned={pinnedTheme !== undefined}
+                toggleTheme={toggleTheme}
+              />
             </div>
           }
           items={[
