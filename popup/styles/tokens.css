@@ -32,56 +32,56 @@
   --radius-pill: 999px;
 
   /* Día (predeterminado): Texto y fondos */
-  --color-text: #0a0d0f;
-  --color-text-muted: #526a7a;
-  --color-text-on-dark: #f0f3f5;
-  --color-text-on-dark-muted: #c2ced6;
+  --color-text: #0a161b;
+  --color-text-muted: #4d6671;
+  --color-text-on-dark: #f4f9fb;
+  --color-text-on-dark-muted: #cfdfe6;
 
-  --color-bg: #ecf1f4;
+  --color-bg: #f3f8fa;
   --color-surface: #ffffff;
-  --color-surface-subtle: #dfe7ec;
-  --color-surface-finished: #dbebf0;
+  --color-surface-subtle: #e1ecf0;
+  --color-surface-finished: #d6ecf2;
 
-  /* Secundario ciruela */
-  --color-secondary: #f3f0f5;
-  --color-secondary-strong: #e7e0eb;
-  --color-secondary-border: #b6a3c2;
-  --color-secondary-ink: #503d5c;
-  --color-secondary-button: #503d5c;
-  --color-secondary-chart: #856699;
+  /* Secundario violeta */
+  --color-secondary: #efebfa;
+  --color-secondary-strong: #e6e0f7;
+  --color-secondary-border: #b3a4dc;
+  --color-secondary-ink: #4b3a87;
+  --color-secondary-button: #5e4a9f;
+  --color-secondary-chart: #8a71ce;
 
   /* Primario Glacier Blue */
-  --color-primary: #126e87;
-  --color-primary-hover: #0c495a;
-  --color-primary-ink: #0c495a;
-  --color-primary-text: #f0f3f5;
-  --color-primary-surface: #0c495a;
-  --color-primary-surface-hover: #126e87;
+  --color-primary: #0a708c;
+  --color-primary-hover: #07566c;
+  --color-primary-ink: #07566c;
+  --color-primary-text: #ffffff;
+  --color-primary-surface: #1b5b70;
+  --color-primary-surface-hover: #0a708c;
 
   /* Acento Glacier Blue (canales, descansos y barra activa) */
-  --color-accent: #1793b5;
-  --color-accent-ink: #0c495a;
-  --color-accent-soft: #d2f1f9;
-  --color-accent-border: #92c4d3;
-  --color-accent-surface: #0f1f24;
-  --color-accent-bright: #34bee5;
+  --color-accent: #118aaa;
+  --color-accent-ink: #0a5164;
+  --color-accent-soft: #cfeff7;
+  --color-accent-border: #86c6d8;
+  --color-accent-surface: #4a5080;
+  --color-accent-bright: #6fd3ec;
 
   /* Bordes y líneas */
-  --color-border: #becfda;
-  --color-border-strong: #9eb7c7;
+  --color-border: #c5d9e1;
+  --color-border-strong: #9dbac7;
 
   /* Estados semánticos: pausa, colecciones pausadas y peligro */
   --color-paused: #84601d;
-  --color-paused-surface: #4a3b23;
-  --color-warm-soft: #ebe6de;
-  --color-warm-active: #ded6ca;
-  --color-warm-border: #b9ae9e;
-  --color-warm-ink: #574b3c;
+  --color-paused-surface: #5f4b24;
+  --color-warm-soft: #f3ecdf;
+  --color-warm-active: #ece2cf;
+  --color-warm-border: #c0ab86;
+  --color-warm-ink: #5c4a2c;
   --color-danger: #a62639;
 
   /* Scrollbars y superposiciones */
-  --color-scrollbar: #7d9fb5;
-  --color-scrollbar-accent: #3b7d91;
+  --color-scrollbar: #7fa3b3;
+  --color-scrollbar-accent: #3b8299;
   --color-backdrop: rgb(10 13 15 / 45%);
   --color-on-dark-track: #ffffff38;
   --color-on-dark-badge: #ffffff26;
@@ -104,50 +104,50 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Noche: Black Basalt / Bone / Glacier Blue */
-  --color-text: #f0f3f5;
-  --color-text-muted: #a3b6c2;
-  --color-text-on-dark: #f0f3f5;
-  --color-text-on-dark-muted: #c2ced6;
+  /* Noche: Glacier Blue y violeta */
+  --color-text: #eef6f9;
+  --color-text-muted: #a2b9c3;
+  --color-text-on-dark: #f4f9fb;
+  --color-text-on-dark-muted: #cfdfe6;
 
-  --color-bg: #0b1013;
-  --color-surface: #131b20;
-  --color-surface-subtle: #253641;
-  --color-surface-finished: #1e3e48;
+  --color-bg: #0a1215;
+  --color-surface: #121d22;
+  --color-surface-subtle: #20333b;
+  --color-surface-finished: #1b414e;
 
-  --color-secondary: #261d2d;
-  --color-secondary-strong: #35293d;
-  --color-secondary-border: #6b527a;
-  --color-secondary-ink: #e7e0eb;
-  --color-secondary-button: #503d5c;
-  --color-secondary-chart: #b6a3c2;
+  --color-secondary: #262040;
+  --color-secondary-strong: #352c57;
+  --color-secondary-border: #6d5da6;
+  --color-secondary-ink: #dfd8f7;
+  --color-secondary-button: #5e4a9f;
+  --color-secondary-chart: #b09fe8;
 
-  --color-primary: #1aa5cb;
-  --color-primary-hover: #4ac6e8;
-  --color-primary-ink: #78d4ed;
-  --color-primary-text: #031217;
-  --color-primary-surface: #0f1f24;
-  --color-primary-surface-hover: #1e3e48;
+  --color-primary: #2fb0d2;
+  --color-primary-hover: #5cc8e4;
+  --color-primary-ink: #84d8ee;
+  --color-primary-text: #031a21;
+  --color-primary-surface: #144c5e;
+  --color-primary-surface-hover: #1b6177;
 
-  --color-accent: #1aa5cb;
-  --color-accent-ink: #d2f1f9;
-  --color-accent-soft: #0c495a;
-  --color-accent-border: #1793b5;
-  --color-accent-surface: #06252d;
-  --color-accent-bright: #4ac6e8;
+  --color-accent: #2fb0d2;
+  --color-accent-ink: #cfeff7;
+  --color-accent-soft: #0e4657;
+  --color-accent-border: #2a8ca8;
+  --color-accent-surface: #363c66;
+  --color-accent-bright: #74d5ed;
 
-  --color-border: #253641;
-  --color-border-strong: #385161;
+  --color-border: #263d47;
+  --color-border-strong: #3b5865;
 
   --color-paused: #e8b85b;
-  --color-paused-surface: #2f2617;
-  --color-warm-soft: #2a241c;
-  --color-warm-active: #3a3126;
-  --color-warm-border: #6e5f4b;
-  --color-warm-ink: #e5d8c5;
+  --color-paused-surface: #4d3d1e;
+  --color-warm-soft: #2c2519;
+  --color-warm-active: #3d3322;
+  --color-warm-border: #74623f;
+  --color-warm-ink: #ead9b8;
   --color-danger: #f28b9c;
 
-  --color-scrollbar: #526a7a;
+  --color-scrollbar: #527080;
   --color-scrollbar-accent: #4a9cb5;
   --color-backdrop: rgb(3 10 14 / 65%);
   --color-on-dark-track: #ffffff2e;
