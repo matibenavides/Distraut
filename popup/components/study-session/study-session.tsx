@@ -129,6 +129,20 @@ export function StudySession({
     )
     setRest(breakMinutes)
   }
+  const soundToggle = (
+    <Button
+      className="option-toggle"
+      type="text"
+      htmlType="button"
+      aria-label="Avisos sonoros"
+      aria-pressed={sounds}
+      title={
+        sounds ? "Avisos sonoros activados" : "Avisos sonoros desactivados"
+      }
+      onClick={() => save(() => setSessionSounds(!sounds))}>
+      <SoundIcon key={String(sounds)} aria-hidden="true" />
+    </Button>
+  )
   return (
     <section
       className="session-panel"
@@ -168,22 +182,6 @@ export function StudySession({
             <DownOutlined className="session-bar-arrow" aria-hidden="true" />
           </button>
         </h2>
-        {open && (
-          <Button
-            className="option-toggle"
-            type="text"
-            htmlType="button"
-            aria-label="Avisos sonoros"
-            aria-pressed={sounds}
-            title={
-              sounds
-                ? "Avisos sonoros activados"
-                : "Avisos sonoros desactivados"
-            }
-            onClick={() => save(() => setSessionSounds(!sounds))}>
-            <SoundIcon key={String(sounds)} aria-hidden="true" />
-          </Button>
-        )}
       </div>
       {active && !open && (
         <progress
@@ -348,6 +346,7 @@ export function StudySession({
                 {timing.paused ? "Reanudar sesión" : "Pausar sesión"}
               </Button>
               <Button onClick={() => save(endStudySession)}>Finalizar</Button>
+              {soundToggle}
             </div>
           )}
           {!active && (
@@ -368,6 +367,7 @@ export function StudySession({
                 }>
                 Pausar video al terminar
               </Checkbox>
+              {soundToggle}
             </div>
           )}
           {state.privacy && !active && (

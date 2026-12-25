@@ -30,17 +30,6 @@
   background: var(--session-bg);
   color: var(--session-ink);
 }
-.session-heading {
-  display: flex;
-  align-items: center;
-}
-.session-heading h2 {
-  flex: 1;
-  min-width: 0;
-}
-.session-heading .option-toggle {
-  margin-inline-end: 12px;
-}
 .popup button.session-bar {
   display: flex;
   align-items: center;
@@ -256,6 +245,14 @@
   min-height: 37px;
   font-weight: 600;
 }
+.session-options .option-toggle {
+  min-height: 30px;
+  margin-inline-start: auto;
+}
+.session-actions .option-toggle {
+  width: 37px;
+  height: 37px;
+}
 .session-controls small {
   margin-top: 5px;
   text-align: center;
@@ -306,7 +303,7 @@
 }
 .session-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   gap: 8px;
   margin-bottom: 10px;
 }
