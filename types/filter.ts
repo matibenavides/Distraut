@@ -17,6 +17,11 @@ export interface FilterCollection {
   createdFrom?: FilterType
 }
 
+export interface SessionPace {
+  focus: number
+  rest: number
+}
+
 export interface StoredState {
   schemaVersion: 1
   enabled: boolean
@@ -26,6 +31,7 @@ export interface StoredState {
   sessionSounds?: boolean
   pauseVideo?: boolean
   theme?: ThemeMode
+  pomodoro?: SessionPace & { minutes: number }
 
   privacy?: { statisticsId: string | null }
   statistics?: UsageStatistics
@@ -35,6 +41,7 @@ export interface StoredState {
     endsAt: number
     pausedAt?: number
     breaks?: boolean
+    pace?: SessionPace
     accountedThrough?: number
   }
 }

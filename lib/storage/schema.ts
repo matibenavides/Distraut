@@ -1,4 +1,5 @@
 import type { Filter, FilterCollection, StoredState } from "../../types/filter"
+import { isSessionLength, isSessionPace } from "../session"
 
 export function parseStoredState(stored: unknown): StoredState {
   if (stored === undefined) {
@@ -35,6 +36,11 @@ export function parseStoredState(stored: unknown): StoredState {
     if (id !== null && (typeof id !== "string" || !id.trim()))
       throw new Error("La preferencia de privacidad no es válida.")
   }
+  if (
+    state.pomodoro !== undefined &&
+    (!isSessionPace(state.pomodoro) || !isSessionLength(state.pomodoro.minutes))
+  )
+    throw new Error("Los tiempos guardados del pomodoro no son válidos.")
   if (state.statistics !== undefined) {
     const stats = state.statistics
     const count = (n: unknown) =>
@@ -91,6 +97,7 @@ export function parseStoredState(stored: unknown): StoredState {
       !Number.isInteger((session.endsAt - session.startedAt) / 60000) ||
       session.endsAt - session.startedAt > 240 * 60000 ||
       (session.breaks !== undefined && typeof session.breaks !== "boolean") ||
+      (session.pace !== undefined && !isSessionPace(session.pace)) ||
       (session.pausedAt !== undefined &&
         (!Number.isFinite(session.pausedAt) ||
           session.pausedAt < session.startedAt ||

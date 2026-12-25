@@ -1,30 +1,39 @@
+import type { SessionPace } from "../../types/filter"
 import {
+  focusPeriods,
+  isSessionLength,
+  isSessionPace,
   maximumSessionMinutes,
-  minimumBreakSession,
   minimumSessionMinutes
 } from "../session"
 import { updateState } from "./state"
 
-export function startStudySession(minutes: number, breaks = false) {
-  if (
-    !Number.isInteger(minutes) ||
-    minutes < minimumSessionMinutes ||
-    minutes > maximumSessionMinutes
-  )
+export function startStudySession(
+  minutes: number,
+  breaks = false,
+  pace?: SessionPace
+) {
+  if (!isSessionLength(minutes))
     return Promise.reject(
       new Error(
         `Elige una duración de ${minimumSessionMinutes} a ${maximumSessionMinutes} minutos.`
       )
     )
-  return updateState((state) => {
+  if (pace && !isSessionPace(pace))
+    return Promise.reject(
+      new Error("Los tiempos de concentración y descanso no son válidos.")
+    )
+  return updateState(({ pomodoro, ...state }) => {
     const startedAt = Date.now()
     return {
       ...state,
+      ...(pace && { pomodoro: { minutes, ...pace } }),
       enabled: true,
       session: {
         startedAt,
         endsAt: startedAt + minutes * 60000,
-        breaks: breaks && minutes >= minimumBreakSession
+        breaks: focusPeriods(minutes, breaks, pace).length > 1,
+        ...(pace && { pace })
       }
     }
   })
