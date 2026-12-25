@@ -31,6 +31,7 @@ import {
 } from "./components/privacy"
 import { StatisticsPanel } from "./components/statistics/statistics"
 import { StudySession } from "./components/study-session/study-session"
+import { ThemeToggle } from "./components/theme-toggle"
 import { applyInitialTheme, getPopupTheme, useThemeMode } from "./theme"
 import type { Save } from "./types"
 
@@ -221,14 +222,15 @@ function IndexPopup() {
     <>
       {feedback}
       <fieldset disabled={busy} aria-busy={busy}>
-        <StudySession
-          state={state}
-          save={save}
-          now={now}
-          resolvedTheme={resolvedTheme}
-          themePinned={pinnedTheme !== undefined}
-          toggleTheme={toggleTheme}
-        />
+        <StudySession state={state} save={save} now={now} />
+        <div className="youtube-heading row">
+          <h2>Contenido de YouTube</h2>
+          <ThemeToggle
+            resolvedTheme={resolvedTheme}
+            themePinned={pinnedTheme !== undefined}
+            toggleTheme={toggleTheme}
+          />
+        </div>
         {!state.privacy ? (
           <Activation busy={busy} save={save} />
         ) : (
