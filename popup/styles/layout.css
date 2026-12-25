@@ -60,6 +60,7 @@
   }
 }
 .back {
+  align-self: flex-start;
   margin: 0 0 8px -6px;
 }
 .youtube-heading {
@@ -218,7 +219,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 0 -6px 8px auto;
+  margin: 16px 0 0 -6px;
   font-size: 13px;
 }
 .statistics-footer .clear-statistics {
@@ -244,21 +245,60 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.activation {
-  margin-top: 12px;
+.welcome h1 {
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 32px;
+  color: var(--color-primary-ink);
 }
-.activation p,
+.welcome h2 {
+  margin-top: 14px;
+  font-size: 21px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.welcome ul {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome li {
+  display: flex;
+  gap: 12px;
+}
+.welcome li > .anticon {
+  align-self: flex-start;
+  color: var(--color-primary-ink);
+  font-size: 19px;
+}
+.welcome li p {
+  margin-top: 2px;
+}
+.welcome .data-notice {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.welcome .ant-btn-primary {
+  min-height: 40px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.welcome .policy-link {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .statistics-privacy p,
 .about p {
   font-size: 13px;
   line-height: 1.45;
-}
-.activation p {
-  margin: 3px 0 12px;
-}
-.activation .ant-btn {
-  min-height: 37px;
-  font-weight: 600;
 }
 .privacy-option {
   margin-top: 22px;

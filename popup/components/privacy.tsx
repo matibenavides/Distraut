@@ -1,6 +1,8 @@
-import InfoCircleOutlined from "@ant-design/icons/es/icons/InfoCircleOutlined"
+import ClockCircleOutlined from "@ant-design/icons/es/icons/ClockCircleOutlined"
+import PlaySquareOutlined from "@ant-design/icons/es/icons/PlaySquareOutlined"
+import StopOutlined from "@ant-design/icons/es/icons/StopOutlined"
 import { Button, Tag } from "antd"
-import { useRef, type Ref } from "react"
+import { useRef, type ReactNode } from "react"
 
 import {
   activateDistraut,
@@ -8,6 +10,29 @@ import {
   setStatisticsEnabled
 } from "../../lib/storage/privacy"
 import type { Save } from "../types"
+
+const policyUrl = "https://matibenavides.github.io/Distraut/privacidad.html"
+
+const dataNotice =
+  "Distraut lee los títulos y canales de YouTube para filtrar videos y sugerirte filtros. Los datos quedan en tu navegador y no se comparten de ningún modo."
+
+const features = [
+  {
+    Icon: ClockCircleOutlined,
+    title: "Pomodoro a tu medida",
+    text: "Elige cuánto concentrarte y descansar. Los filtros se pausan en cada descanso."
+  },
+  {
+    Icon: StopOutlined,
+    title: "Filtros por palabra o canal",
+    text: "Oculta los videos que no quieres ver, con o sin pomodoro."
+  },
+  {
+    Icon: PlaySquareOutlined,
+    title: "Shorts y sugeridos",
+    text: "Ocúltalos cuando quieras."
+  }
+]
 
 type PrivacyProps = {
   busy: boolean
@@ -74,12 +99,12 @@ export function About({ onBack }: { onBack: () => void }) {
       </p>
       <div className="privacy-option">
         <div>
-          <strong>Privacidad local</strong>
-          <p>Tus datos permanecen en tu navegador.</p>
+          <strong>Tus datos</strong>
+          <p>{dataNotice}</p>
         </div>
         <a
           className="policy-link"
-          href="https://matibenavides.github.io/Distraut/"
+          href={policyUrl}
           target="_blank"
           rel="noopener noreferrer">
           <strong>Política de privacidad</strong>
@@ -90,22 +115,53 @@ export function About({ onBack }: { onBack: () => void }) {
   )
 }
 
-export function Activation({ busy, save }: PrivacyProps) {
+export function Welcome({
+  busy,
+  save,
+  error,
+  themeToggle
+}: PrivacyProps & { error: string; themeToggle: ReactNode }) {
   return (
-    <div className="activation">
-      <p id="activation-info">
-        Distraut lee títulos y canales de YouTube en tu navegador para filtrar
-        videos y sugerirte reglas.
+    <div className="welcome">
+      <div className="row">
+        <h1>Distraut</h1>
+        {themeToggle}
+      </div>
+      <h2>Concéntrate sin distracciones en YouTube</h2>
+      <ul>
+        {features.map(({ Icon, title, text }) => (
+          <li key={title}>
+            <Icon aria-hidden="true" />
+            <div>
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p id="data-notice" className="data-notice">
+        {dataNotice}
       </p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <Button
         block
         type="primary"
-        id="activate-distraut"
-        aria-describedby="activation-info"
+        aria-describedby="data-notice"
         disabled={busy}
         onClick={() => save(activateDistraut)}>
-        Activar Distraut
+        Aceptar y empezar
       </Button>
+      <a
+        className="policy-link"
+        href={policyUrl}
+        target="_blank"
+        rel="noopener noreferrer">
+        Política de privacidad
+      </a>
     </div>
   )
 }
@@ -113,45 +169,26 @@ export function Activation({ busy, save }: PrivacyProps) {
 export function StatisticsPrivacy({
   enabled,
   hasStatistics,
-  aboutLink,
-  openAbout,
   busy,
   error,
   save,
   onDeleted,
-  close,
-  onActivate
+  close
 }: DeleteProps & {
   enabled: boolean
   hasStatistics: boolean
-  aboutLink: Ref<HTMLButtonElement>
-  openAbout: () => void
   error: string
   close: (saved: boolean) => void
-  onActivate?: () => void
 }) {
   return (
     <>
-      <div className="row">
-        {!onActivate && (
-          <button
-            type="button"
-            className="back"
-            disabled={busy}
-            onClick={() => close(false)}>
-            ‹ Volver
-          </button>
-        )}
-        <button
-          type="button"
-          ref={aboutLink}
-          className="about-link"
-          title="Acerca de Distraut y política de privacidad"
-          onClick={openAbout}>
-          <InfoCircleOutlined aria-hidden="true" />
-          Acerca de
-        </button>
-      </div>
+      <button
+        type="button"
+        className="back"
+        disabled={busy}
+        onClick={() => close(false)}>
+        ‹ Volver
+      </button>
       <div className="statistics-content statistics-privacy">
         <div className="row">
           <h2>Registro de estadísticas</h2>
@@ -186,22 +223,17 @@ export function StatisticsPrivacy({
         )}
       </div>
       <div className="row statistics-footer">
-        {onActivate && <small>Primero activa Distraut en Sesión.</small>}
         {hasStatistics && (
           <DeleteStatistics busy={busy} save={save} onDeleted={onDeleted} />
         )}
-        {onActivate ? (
-          <Button onClick={onActivate}>Ir a Sesión</Button>
-        ) : (
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={async () => {
-              if (await save(() => setStatisticsEnabled(!enabled))) close(true)
-            }}>
-            {enabled ? "Desactivar estadísticas" : "Activar estadísticas"}
-          </button>
-        )}
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={async () => {
+            if (await save(() => setStatisticsEnabled(!enabled))) close(true)
+          }}>
+          {enabled ? "Desactivar estadísticas" : "Activar estadísticas"}
+        </button>
       </div>
     </>
   )

@@ -4,13 +4,13 @@ Distraut es una extensión de Chrome para reducir distracciones en YouTube. Pued
 
 ## Privacidad
 
-Al activar Distraut, la extensión compara los títulos y canales de YouTube con tus filtros en el navegador. Si pides sugerencias, te propone palabras y canales que puedes guardar como reglas.
+Al abrir Distraut por primera vez, una bienvenida explica qué lee y pide aceptarlo. Hasta entonces no se lee YouTube. Después, la extensión compara los títulos y canales de YouTube con tus filtros en el navegador. Si pides sugerencias, te propone palabras y canales que puedes guardar como reglas.
 
 Las estadísticas son opcionales. Si activas el registro, Distraut guarda en este navegador los tiempos diarios de reproducción y concentración y los recuentos semanales de videos y Shorts ocultos. Estos totales se cifran y se conservan hasta 12 meses. Puedes borrarlos desde **Estadísticas**.
 
-Consulta la [política de privacidad](https://matibenavides.github.io/Distraut/) desde **Estadísticas → Ajustar registro → Acerca de**. Si el registro está desactivado, elige **Activar registro** para abrir los ajustes sin iniciar la medición. La primera vez, Estadísticas muestra los ajustes directamente.
+Consulta la [política de privacidad](https://matibenavides.github.io/Distraut/privacidad.html) desde **Sesión → Acerca de y privacidad**. Para cambiar el registro de estadísticas, entra en **Estadísticas → Ajustar registro**. Si está desactivado, elige **Activar registro** para abrir los ajustes sin iniciar la medición. La primera vez, Estadísticas muestra los ajustes directamente.
 
-La política se publica en GitHub Pages desde `index.html` en la rama `gh-pages`.
+El sitio se publica en GitHub Pages desde la rama `gh-pages`: `index.html` es la portada y `privacidad.html`, la política.
 
 ## Probar la extensión en Chrome
 
@@ -23,7 +23,7 @@ pnpm dev
 
 1. Abre `chrome://extensions/` y activa el **Modo de desarrollador**.
 2. Selecciona **Cargar descomprimida** y elige la carpeta `build/chrome-mv3-dev`.
-3. Abre Distraut y pulsa **Activar Distraut** en la pestaña **Sesión**.
+3. Abre Distraut y pulsa **Aceptar y empezar** en la bienvenida.
 4. En **Filtros**, añade una palabra que aparezca en el título de un video de YouTube y comprueba que la tarjeta se oculta.
 
 Si modificas el código que se ejecuta en YouTube, espera a que Plasmo termine de compilar, recarga la extensión y actualiza la pestaña de YouTube.

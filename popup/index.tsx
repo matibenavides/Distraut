@@ -1,5 +1,6 @@
 import CoffeeOutlined from "@ant-design/icons/es/icons/CoffeeOutlined"
 import FireOutlined from "@ant-design/icons/es/icons/FireOutlined"
+import InfoCircleOutlined from "@ant-design/icons/es/icons/InfoCircleOutlined"
 import MehOutlined from "@ant-design/icons/es/icons/MehOutlined"
 import { ConfigProvider, message, Switch, Tabs } from "antd"
 import { useEffect, useRef, useState } from "react"
@@ -25,9 +26,9 @@ import { FeedSuggestions } from "./components/filters/feed-suggestions"
 import { RuleLibrary } from "./components/filters/rule-library"
 import {
   About,
-  Activation,
   DeleteStatistics,
-  StatisticsPrivacy
+  StatisticsPrivacy,
+  Welcome
 } from "./components/privacy"
 import { StatisticsPanel } from "./components/statistics/statistics"
 import { StudySession } from "./components/study-session/study-session"
@@ -60,10 +61,7 @@ function IndexPopup() {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [state?.session?.endsAt, tab])
-  const timing = getSessionTiming(
-    state?.privacy ? state.session : undefined,
-    now
-  )
+  const timing = getSessionTiming(state?.session, now)
   const expired = !!timing?.finished
   const SessionIcon =
     timing?.phase === "paused"
@@ -76,6 +74,12 @@ function IndexPopup() {
   const filterWorkspace = useRef<HTMLElement>(null)
   const sessionHeading = useRef<HTMLHeadingElement>(null)
   const focusedBeforeSave = useRef<HTMLElement | null>(null)
+  const welcoming = !!state && !state.privacy
+
+  useEffect(() => {
+    // Al aceptar, la bienvenida desaparece y el foco pasa al título.
+    if (welcoming) return () => sessionHeading.current?.focus()
+  }, [welcoming])
 
   useEffect(() => {
     if (!busy && document.activeElement === document.body) {
@@ -203,15 +207,27 @@ function IndexPopup() {
       </ConfigProvider>
     )
 
-  const goToActivation = state.privacy
-    ? undefined
-    : () => {
-        setPrivacyOpen(false)
-        setTab("session")
-        requestAnimationFrame(() =>
-          document.getElementById("activate-distraut")?.focus()
-        )
-      }
+  const themeToggle = (
+    <ThemeToggle
+      resolvedTheme={resolvedTheme}
+      themePinned={pinnedTheme !== undefined}
+      toggleTheme={toggleTheme}
+    />
+  )
+  if (welcoming)
+    return (
+      <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
+        <main className="popup">
+          <Welcome
+            busy={busy}
+            save={save}
+            error={error}
+            themeToggle={themeToggle}
+          />
+        </main>
+      </ConfigProvider>
+    )
+
   function closeAbout() {
     setAboutOpen(false)
     requestAnimationFrame(() => aboutLink.current?.focus())
@@ -220,62 +236,67 @@ function IndexPopup() {
   const showRegistration = offerStatistics || privacyOpen
   const sessionPanel = (
     <>
-      {feedback}
-      <fieldset disabled={busy} aria-busy={busy}>
-        <StudySession state={state} save={save} now={now} />
-        <h2 className="youtube-heading">Contenido de YouTube</h2>
-        {!state.privacy ? (
-          <Activation busy={busy} save={save} />
-        ) : (
-          <>
-            <div className="filter-control row">
-              <label htmlFor="filtering">Habilitar filtros de YouTube</label>
-              <Switch
-                id="filtering"
-                checked={state.enabled && !expired}
-                disabled={busy}
-                onChange={(enabled) =>
-                  save(() =>
-                    enabled && expired
-                      ? startUntimedFiltering()
-                      : setFilteringEnabled(enabled)
-                  )
-                }
-              />
-            </div>
-            {(timing?.paused || timing?.resting) && (
-              <small>
-                La sesión reactivará los filtros habilitados al volver a
-                concentración.
-              </small>
-            )}
-            <div className="filter-control row">
-              <label htmlFor="hide-shorts">Ocultar Shorts</label>
-              <Switch
-                id="hide-shorts"
-                checked={state.hideShorts ?? false}
-                disabled={busy}
-                onChange={(hidden) => save(() => setShortsHidden(hidden))}
-              />
-            </div>
-            <div className="filter-control row">
-              <label htmlFor="hide-suggested">Ocultar videos sugeridos</label>
-              <Switch
-                id="hide-suggested"
-                checked={!!state.hideSuggested || suggestedBySession}
-                disabled={busy || suggestedBySession}
-                aria-describedby="suggested-help"
-                onChange={(hidden) => save(() => setSuggestedHidden(hidden))}
-              />
-            </div>
-            <small id="suggested-help">
-              {suggestedBySession
-                ? "Activo por la sesión. Al pausar o finalizar se recupera tu selección independiente."
-                : "Oculta el panel junto al reproductor."}
+      {aboutOpen && <About onBack={closeAbout} />}
+      <div hidden={aboutOpen}>
+        {feedback}
+        <fieldset disabled={busy} aria-busy={busy}>
+          <StudySession state={state} save={save} now={now} />
+          <h2 className="youtube-heading">Contenido de YouTube</h2>
+          <div className="filter-control row">
+            <label htmlFor="filtering">Habilitar filtros de YouTube</label>
+            <Switch
+              id="filtering"
+              checked={state.enabled && !expired}
+              disabled={busy}
+              onChange={(enabled) =>
+                save(() =>
+                  enabled && expired
+                    ? startUntimedFiltering()
+                    : setFilteringEnabled(enabled)
+                )
+              }
+            />
+          </div>
+          {(timing?.paused || timing?.resting) && (
+            <small>
+              La sesión reactivará los filtros habilitados al volver a
+              concentración.
             </small>
-          </>
-        )}
-      </fieldset>
+          )}
+          <div className="filter-control row">
+            <label htmlFor="hide-shorts">Ocultar Shorts</label>
+            <Switch
+              id="hide-shorts"
+              checked={state.hideShorts ?? false}
+              disabled={busy}
+              onChange={(hidden) => save(() => setShortsHidden(hidden))}
+            />
+          </div>
+          <div className="filter-control row">
+            <label htmlFor="hide-suggested">Ocultar videos sugeridos</label>
+            <Switch
+              id="hide-suggested"
+              checked={!!state.hideSuggested || suggestedBySession}
+              disabled={busy || suggestedBySession}
+              aria-describedby="suggested-help"
+              onChange={(hidden) => save(() => setSuggestedHidden(hidden))}
+            />
+          </div>
+          <small id="suggested-help">
+            {suggestedBySession
+              ? "Activo por la sesión. Al pausar o finalizar se recupera tu selección independiente."
+              : "Oculta el panel junto al reproductor."}
+          </small>
+        </fieldset>
+        <button
+          type="button"
+          ref={aboutLink}
+          className="about-link"
+          onClick={() => setAboutOpen(true)}>
+          <InfoCircleOutlined aria-hidden="true" />
+          Acerca de y privacidad
+        </button>
+      </div>
     </>
   )
   const filterPanel = (
@@ -313,7 +334,6 @@ function IndexPopup() {
               actions={
                 <div className="filter-heading-actions">
                   <FeedSuggestions
-                    onActivate={goToActivation}
                     busy={busy}
                     collections={state.collections}
                   />
@@ -358,11 +378,7 @@ function IndexPopup() {
               <h1 ref={sessionHeading} tabIndex={-1}>
                 Distraut
               </h1>
-              <ThemeToggle
-                resolvedTheme={resolvedTheme}
-                themePinned={pinnedTheme !== undefined}
-                toggleTheme={toggleTheme}
-              />
+              {themeToggle}
             </div>
           }
           items={[
@@ -372,40 +388,32 @@ function IndexPopup() {
               key: "statistics",
               label: "Estadísticas",
               children: (
-                <>
-                  {aboutOpen && <About onBack={closeAbout} />}
-                  <div
-                    hidden={aboutOpen}
-                    className={aboutOpen ? undefined : "footer-layout"}>
-                    {!offerStatistics && (
-                      <div className="statistics-content" hidden={privacyOpen}>
-                        <StatisticsPanel
-                          state={state}
-                          now={now}
-                          openPrivacy={() => setPrivacyOpen(true)}
-                        />
-                      </div>
-                    )}
-                    {showRegistration && (
-                      <StatisticsPrivacy
-                        enabled={!!state.privacy?.statisticsId}
-                        hasStatistics={!!state.statistics}
-                        aboutLink={aboutLink}
-                        openAbout={() => setAboutOpen(true)}
-                        onActivate={goToActivation}
-                        busy={busy}
-                        error={error}
-                        save={save}
-                        onDeleted={statisticsDeleted}
-                        close={(saved) => {
-                          if (!saved && offerStatistics) setTab("session")
-                          setPrivacyOpen(false)
-                          setError("")
-                        }}
+                <div className="footer-layout">
+                  {!offerStatistics && (
+                    <div className="statistics-content" hidden={privacyOpen}>
+                      <StatisticsPanel
+                        state={state}
+                        now={now}
+                        openPrivacy={() => setPrivacyOpen(true)}
                       />
-                    )}
-                  </div>
-                </>
+                    </div>
+                  )}
+                  {showRegistration && (
+                    <StatisticsPrivacy
+                      enabled={!!state.privacy?.statisticsId}
+                      hasStatistics={!!state.statistics}
+                      busy={busy}
+                      error={error}
+                      save={save}
+                      onDeleted={statisticsDeleted}
+                      close={(saved) => {
+                        if (!saved && offerStatistics) setTab("session")
+                        setPrivacyOpen(false)
+                        setError("")
+                      }}
+                    />
+                  )}
+                </div>
               )
             }
           ]}

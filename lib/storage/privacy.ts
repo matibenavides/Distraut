@@ -15,7 +15,7 @@ export function activateDistraut() {
 
 export function setStatisticsEnabled(measure: boolean, now = Date.now()) {
   return updateState((state) => {
-    if (!state.privacy) throw new Error("Primero activa Distraut en Sesión.")
+    if (!state.privacy) throw new Error("Primero acepta el uso de datos al abrir Distraut.")
     if (Boolean(state.privacy.statisticsId) === measure) return state
     const privacy = { statisticsId: measure ? crypto.randomUUID() : null }
     if (!measure) return { ...state, privacy }

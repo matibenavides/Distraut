@@ -69,7 +69,7 @@ export function StudySession({
   const sounds = state.sessionSounds ?? true
   const SoundIcon = sounds ? SoundOutlined : MutedOutlined
   const timing = getSessionTiming(state.session, now)
-  const active = !!state.privacy && timing && !timing.finished
+  const active = timing && !timing.finished
   const validMinutes = isSessionLength(minutes)
   const allowBreaks = validMinutes && minutes >= minimumBreakSession
   const limits = fitPace(minutes, focus, rest)
@@ -90,8 +90,7 @@ export function StudySession({
       bar.current?.focus()
     wasRunning.current = running
   }, [running])
-  const phaseLabel =
-    state.privacy && timing ? sessionPhaseLabels[timing.phase] : undefined
+  const phaseLabel = timing && sessionPhaseLabels[timing.phase]
   const plan =
     !active && validPlan ? focusPeriods(minutes, withBreaks, pace) : []
   const breakCount = Math.max(0, plan.length - 1)
@@ -238,7 +237,7 @@ export function StudySession({
               id="session-setup"
               onSubmit={(e) => {
                 e.preventDefault()
-                if (!state.privacy || !validPlan) return
+                if (!validPlan) return
                 save(() => startStudySession(minutes, withBreaks, pace))
               }}>
               <label htmlFor="session-minutes">Duración total</label>
@@ -370,7 +369,7 @@ export function StudySession({
               {soundToggle}
             </div>
           )}
-          {state.privacy && !active && (
+          {!active && (
             <Button
               block
               type="primary"
@@ -381,10 +380,10 @@ export function StudySession({
               Comenzar sesión
             </Button>
           )}
-          {state.privacy && !active && (
+          {!active && (
             <small>Al finalizar la sesión se detiene el filtrado.</small>
           )}
-          {state.privacy && timing?.phase === "focus" && !state.enabled && (
+          {timing?.phase === "focus" && !state.enabled && (
             <small>Filtrado desactivado. El reloj sigue contando.</small>
           )}
         </div>

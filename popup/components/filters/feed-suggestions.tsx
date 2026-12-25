@@ -12,11 +12,9 @@ import type { FilterCollection } from "../../../types/filter"
 
 export function FeedSuggestions({
   busy,
-  onActivate,
   collections
 }: {
   busy: boolean
-  onActivate?: () => void
   collections?: FilterCollection[]
 }) {
   const [open, setOpen] = useState(false)
@@ -59,9 +57,7 @@ export function FeedSuggestions({
     }
   }
 
-  const scanLabel = onActivate
-    ? "Ir a Sesión para activar las sugerencias de YouTube"
-    : "Escanear filtros desde YouTube"
+  const scanLabel = "Escanear filtros desde YouTube"
   const choices = result?.suggestions ?? []
   const groups = orderedCollections(collections)
   const group = groups.find(({ id }) => id === collectionId)
@@ -76,10 +72,10 @@ export function FeedSuggestions({
         shape="circle"
         title={scanLabel}
         aria-label={scanLabel}
-        aria-haspopup={onActivate ? undefined : "dialog"}
+        aria-haspopup="dialog"
         icon={<ScanOutlined />}
         disabled={busy || scanning}
-        onClick={onActivate ?? scan}
+        onClick={scan}
       />
       <Modal
         open={open}
