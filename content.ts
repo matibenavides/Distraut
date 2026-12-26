@@ -20,17 +20,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type === SCAN_YOUTUBE_FEED)
     respond(scanYouTubeFeed(document, currentState?.filters))
   if (message?.type === "show-session-transition" && !sender.tab) {
-    const phase =
-      currentState &&
-      sessionTransitionPlan(currentState, message.boundary).phase
+    const { session, pauseVideo } = currentState
+    const { phase } = sessionTransitionPlan(currentState, message.boundary)
     respond({
       shown:
-        !!phase &&
-        sessionNotice?.show(
-          phase,
-          currentState?.pauseVideo,
-          currentState?.session?.pace?.rest
-        )
+        !!phase && !!session && sessionNotice?.show(phase, session, pauseVideo)
     })
   }
 })

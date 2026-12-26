@@ -29,12 +29,14 @@ async function showNotice(phase: SessionTransition, boundary: SessionBoundary) {
     if (reply?.shown) return
   }
   const state = await getStoredState({ omitStatistics: true })
-  if (sessionTransitionPlan(state, boundary).phase !== phase) return
+  if (!state.session || sessionTransitionPlan(state, boundary).phase !== phase)
+    return
+  const { title, detail } = transitionMessage(phase, state.session)
   await chrome.notifications.create("distraut-session", {
     type: "basic",
     iconUrl: chrome.runtime.getURL(chrome.runtime.getManifest().icons!["128"]),
-    title: "Distraut",
-    message: transitionMessage(phase, state.session?.pace?.rest),
+    title: `Distraut · ${title}`,
+    message: detail,
     silent: true
   })
 }

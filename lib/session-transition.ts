@@ -1,15 +1,25 @@
 import type { StoredState } from "../types/filter"
-import { breakMinutes, getSessionTiming } from "./session"
+import { getSessionTiming, sessionPhaseLabels } from "./session"
 
 export type SessionTransition = "break" | "focus" | "finished"
 
+function minutesText(time: number): string {
+  const minutes = Math.ceil(time / 60000)
+  return `${minutes} ${minutes === 1 ? "minuto" : "minutos"}`
+}
+
 export function transitionMessage(
   phase: SessionTransition,
-  rest = breakMinutes
-): string {
-  if (phase === "focus") return "Vuelves a concentración."
-  if (phase === "finished") return "Sesión de estudio finalizada."
-  return `Comienza tu descanso de ${rest} ${rest === 1 ? "minuto" : "minutos"}.`
+  session: NonNullable<StoredState["session"]>,
+  now = Date.now()
+) {
+  const timing = getSessionTiming(session, now)!
+  const details = {
+    focus: `Período ${timing.period} de ${timing.periodCount} · ${minutesText(timing.remaining)}`,
+    break: `${minutesText(timing.remaining)} para despejarte`,
+    finished: `Completaste ${minutesText(timing.duration)}`
+  }
+  return { title: sessionPhaseLabels[phase], detail: details[phase] }
 }
 
 export interface SessionBoundary {
