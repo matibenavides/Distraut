@@ -155,7 +155,7 @@ export function StatisticsPanel({
                       <Progress
                         className="weekly-progress"
                         type="line"
-                        size={[112, 10]}
+                        size={["100%", 10]}
                         percent={Math.min(
                           100,
                           (metric.value / progressLimit) * 100

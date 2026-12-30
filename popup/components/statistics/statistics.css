@@ -1,12 +1,16 @@
 .weekly-statistics {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
   font-variant-numeric: tabular-nums;
 }
 .week-navigation {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 4px 0;
+  margin: 8px 0;
   text-align: center;
+  font-size: 16px;
   font-weight: 600;
 }
 .week-navigation small {
@@ -15,6 +19,9 @@
   margin-left: 6px;
 }
 .weekly-statistics .week-chart-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   margin-top: 8px;
   padding-top: 6px;
 }
@@ -46,6 +53,7 @@
 }
 .week-chart {
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
   margin: 8px 0 0;
@@ -65,21 +73,23 @@
 }
 .day-bars {
   display: flex;
+  flex: 1 0 auto;
   gap: 5px;
-  height: 112px;
+  min-height: 112px;
   margin: 0 0 8px;
 }
 .bar-slot {
   display: block;
   position: relative;
   width: 10px;
-  height: 112px;
+  container-type: size;
 }
 .bar-slot .weekly-progress {
-  width: 112px;
+  /* La barra está girada: su largo es el alto de la columna. */
+  width: 100cqh;
   max-width: none;
   position: absolute;
-  top: 112px;
+  top: 100%;
   left: 0;
   transform: rotate(-90deg);
   transform-origin: 0 0;
@@ -178,22 +188,24 @@
 .hidden-summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   border-top: 1px solid var(--color-border);
-  padding-top: 8px;
-  font-size: 12px;
+  padding-top: 14px;
+  font-size: 14px;
 }
 .hidden-summary > span:first-child {
   flex: 1;
 }
 .hidden-summary strong {
-  font-size: 22px;
+  font-size: 30px;
+  line-height: 1;
 }
 .hidden-summary small {
-  font-size: 11px;
+  margin-top: 2px;
+  font-size: 12px;
 }
 .week-empty {
-  margin-top: 4px;
+  margin: 0 0 8px;
   font-size: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
