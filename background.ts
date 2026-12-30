@@ -4,8 +4,10 @@ import {
   recordHiddenCounts,
   recordPlayback
 } from "./lib/storage/statistics"
+import { observeStudyTime } from "./lib/study-alarm"
 
 observeSessionAlarms()
+observeStudyTime()
 
 const retentionAlarm = "distraut-statistics-retention"
 async function scheduleRetention() {
