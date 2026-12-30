@@ -237,7 +237,7 @@ function IndexPopup() {
   const sessionPanel = (
     <>
       {aboutOpen && <About onBack={closeAbout} />}
-      <div hidden={aboutOpen}>
+      <div className="session-content" hidden={aboutOpen}>
         {feedback}
         <fieldset disabled={busy} aria-busy={busy}>
           <StudySession state={state} save={save} now={now} />

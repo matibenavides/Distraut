@@ -201,6 +201,24 @@
   flex: 1;
   min-height: 0;
 }
+/* Sesión crece con su contenido y deja el enlace al fondo del popup. */
+.popup-tabs:has(.ant-tabs-content-active .session-content) {
+  min-height: 100%;
+}
+.popup-tabs
+  > .ant-tabs-body-holder:has(.ant-tabs-content-active .session-content),
+.popup-tabs
+  > .ant-tabs-body-holder
+  > .ant-tabs-body:has(> .ant-tabs-content-active .session-content),
+.popup-tabs .ant-tabs-content-active:has(> .session-content),
+.session-content:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.session-content > fieldset {
+  flex: 1 0 auto;
+}
 .statistics-content {
   flex: 1;
   min-height: 0;
@@ -215,12 +233,21 @@
 .statistics-footer > :last-child {
   margin-inline-start: auto;
 }
-.about-link {
+.popup button.about-link {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 6px;
-  margin: 16px 0 0 -6px;
-  font-size: 13px;
+  margin: 16px 0 -6px -6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+/* Scope One deja más aire bajo las letras: sube el icono hasta su centro. */
+.about-link > .anticon {
+  position: relative;
+  top: -1px;
 }
 .statistics-footer .clear-statistics {
   margin-inline-start: -7px;
