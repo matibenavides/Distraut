@@ -1,7 +1,8 @@
-import type { UsageStatistics } from "../types/filter"
+import type { StoredState, UsageStatistics } from "../types/filter"
 
 export class StatisticsReadError extends Error {
-  constructor() {
+  // Resto del estado, que sigue disponible aunque fallen los totales.
+  constructor(readonly state?: StoredState) {
     super(
       "No se pudieron abrir las estadísticas guardadas. Vuelve a intentarlo o elimina solo las estadísticas."
     )

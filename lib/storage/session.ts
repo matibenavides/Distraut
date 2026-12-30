@@ -48,7 +48,11 @@ export function setStudySessionPaused(paused: boolean) {
     if (paused) {
       return {
         ...state,
-        session: { ...session, pausedAt: session.pausedAt ?? now }
+        session: {
+          ...session,
+          // El reloj del equipo pudo atrasarse después de comenzar.
+          pausedAt: session.pausedAt ?? Math.max(now, session.startedAt)
+        }
       }
     }
     if (session.pausedAt === undefined) return state

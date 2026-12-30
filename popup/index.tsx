@@ -47,7 +47,7 @@ function IndexPopup() {
   const [notice, noticeHolder] = message.useMessage()
   const [tab, setTab] = useState("session")
   const [error, setError] = useState("")
-  const [canReset, setCanReset] = useState(false)
+  const [statisticsError, setStatisticsError] = useState("")
   const [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [privacyOpen, setPrivacyOpen] = useState(false)
@@ -101,13 +101,15 @@ function IndexPopup() {
     let changed = false
     function receive(next: StoredState) {
       setState(next)
-      setCanReset(false)
+      setStatisticsError("")
       setError("")
     }
     function failed(err: Error) {
-      setState(undefined)
-      setCanReset(err instanceof StatisticsReadError)
-      setError(err.message)
+      // Sin estadísticas, los filtros y la sesión siguen disponibles.
+      const rest = err instanceof StatisticsReadError ? err.state : undefined
+      setState(rest)
+      setStatisticsError(rest ? err.message : "")
+      setError(rest ? "" : err.message)
     }
     const unsubscribe = subscribeToStoredState(
       (next) => {
@@ -172,6 +174,7 @@ function IndexPopup() {
     }
   }
   const statisticsDeleted = () => void notice.success("Estadísticas eliminadas")
+  const reload = () => setAttempt((n) => n + 1)
   const feedback = (
     <>
       {error && (
@@ -181,9 +184,7 @@ function IndexPopup() {
       )}
       {!state ? (
         error ? (
-          <button onClick={() => setAttempt((n) => n + 1)}>
-            Volver a cargar
-          </button>
+          <button onClick={reload}>Volver a cargar</button>
         ) : (
           <p role="status">Cargando reglas…</p>
         )
@@ -194,16 +195,7 @@ function IndexPopup() {
     return (
       <ConfigProvider theme={getPopupTheme(resolvedTheme)}>
         {noticeHolder}
-        <main className="popup">
-          {feedback}
-          {canReset && (
-            <DeleteStatistics
-              busy={busy}
-              save={save}
-              onDeleted={statisticsDeleted}
-            />
-          )}
-        </main>
+        <main className="popup">{feedback}</main>
       </ConfigProvider>
     )
 
@@ -387,7 +379,26 @@ function IndexPopup() {
             {
               key: "statistics",
               label: "Estadísticas",
-              children: (
+              children: statisticsError ? (
+                <div className="footer-layout">
+                  <p role="alert" className="error statistics-content">
+                    {error || statisticsError}
+                  </p>
+                  <div className="row statistics-footer">
+                    <DeleteStatistics
+                      busy={busy}
+                      save={save}
+                      onDeleted={statisticsDeleted}
+                    />
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={reload}>
+                      Volver a cargar
+                    </button>
+                  </div>
+                </div>
+              ) : (
                 <div className="footer-layout">
                   {!offerStatistics && (
                     <div className="statistics-content" hidden={privacyOpen}>

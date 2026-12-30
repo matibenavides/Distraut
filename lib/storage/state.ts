@@ -1,6 +1,10 @@
 import type { StoredState } from "../../types/filter"
 import { retainStatistics, settleStudyTime } from "../statistics"
-import { openStatistics, sealStatistics } from "../statistics-vault"
+import {
+  openStatistics,
+  sealStatistics,
+  StatisticsReadError
+} from "../statistics-vault"
 import { parseStoredState } from "./schema"
 
 export const STORAGE_KEY = "distrautState"
@@ -20,11 +24,13 @@ export function decodeState(
     string,
     unknown
   >
-  if (options.omitStatistics || !("protectedStatistics" in raw))
-    return parseStoredState(rest)
-  return openStatistics(protectedStatistics).then((stats) =>
-    parseStoredState({ ...rest, statistics: stats })
-  )
+  const state = parseStoredState(rest)
+  if (options.omitStatistics || !("protectedStatistics" in raw)) return state
+  return openStatistics(protectedStatistics)
+    .then((stats) => parseStoredState({ ...rest, statistics: stats }))
+    .catch(() => {
+      throw new StatisticsReadError(state)
+    })
 }
 
 export async function getStoredState(
@@ -34,7 +40,7 @@ export async function getStoredState(
 }
 
 export async function persist(state: StoredState) {
-  const next = retainStatistics(state)
+  const next = parseStoredState(retainStatistics(state))
   const { statistics, ...rest } = next
   const value = statistics
     ? { ...rest, protectedStatistics: await sealStatistics(statistics) }
@@ -84,7 +90,14 @@ export function updateState(
   statisticsId?: string
 ): Promise<StoredState> {
   return navigator.locks.request(STORAGE_KEY, async () => {
-    const saved = await getStoredState()
+    let saved: StoredState
+    try {
+      saved = await getStoredState()
+    } catch (error) {
+      if (statisticsId !== undefined || !(error instanceof StatisticsReadError))
+        throw error
+      return changePreferences(change)
+    }
 
     if (
       statisticsId !== undefined &&
@@ -99,16 +112,23 @@ export function updateState(
 export function updatePreferences(
   change: (state: StoredState) => StoredState
 ): Promise<StoredState> {
-  return navigator.locks.request(STORAGE_KEY, async () => {
-    const raw = (await storedValue()) as Record<string, unknown> | undefined
-    const state = change(await decodeState(raw, { omitStatistics: true }))
-    const protectedStatistics = raw?.protectedStatistics
-    await chrome.storage.local.set({
-      [STORAGE_KEY]:
-        protectedStatistics === undefined
-          ? state
-          : { ...state, protectedStatistics }
-    })
-    return state
+  return navigator.locks.request(STORAGE_KEY, () => changePreferences(change))
+}
+
+// Guarda sin abrir las estadísticas cifradas. Requiere tener el bloqueo.
+async function changePreferences(
+  change: (state: StoredState) => StoredState
+): Promise<StoredState> {
+  const raw = (await storedValue()) as Record<string, unknown> | undefined
+  const { statistics, ...state } = change(
+    await decodeState(raw, { omitStatistics: true })
+  )
+  const protectedStatistics = raw?.protectedStatistics
+  await chrome.storage.local.set({
+    [STORAGE_KEY]:
+      protectedStatistics === undefined
+        ? state
+        : { ...state, protectedStatistics }
   })
+  return state
 }
