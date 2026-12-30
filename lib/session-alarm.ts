@@ -9,6 +9,8 @@ import {
 import { getStoredState, subscribeToStoredState } from "./storage/state"
 
 const alarmName = "distraut-session-sound"
+// Chrome no admite alarmas a menos de 30 s, o de un minuto antes de Chrome 120.
+const minimumAlarm = 60000
 
 async function showNotice(phase: SessionTransition, boundary: SessionBoundary) {
   const window = await chrome.windows
@@ -62,9 +64,9 @@ async function playSound(pending: SessionBoundary) {
   if (!result?.ok) throw new Error(result?.error || "El audio no respondió.")
 }
 
-async function reconcile() {
+async function reconcile(): Promise<SessionBoundary | undefined> {
   const state = await getStoredState({ omitStatistics: true })
-  if (!state.privacy) return
+  if (!state.privacy) return undefined
   const stored = await chrome.storage.session.get(alarmName)
   const pending: SessionBoundary | undefined = stored[alarmName]
   const { next, phase } = sessionTransitionPlan(state, pending)
@@ -88,13 +90,21 @@ async function reconcile() {
       state.sessionSounds !== false && playSound(pending)
     ])
   }
+  return next
 }
 
 export function observeSessionAlarms() {
   let queued = Promise.resolve()
+  let nearTimer: ReturnType<typeof setTimeout> | undefined
   function schedule() {
     queued = queued
       .then(reconcile)
+      .then((next) => {
+        clearTimeout(nearTimer)
+        const wait = next && next.when - Date.now()
+        if (wait !== undefined && wait < minimumAlarm)
+          nearTimer = setTimeout(schedule, Math.max(0, wait))
+      })
       .catch((error) =>
         console.error(
           "Distraut: no se pudo entregar el aviso de sesión.",

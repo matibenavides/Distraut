@@ -4,10 +4,17 @@ import { SCAN_YOUTUBE_FEED, scanYouTubeFeed } from "./lib/feed-suggestions"
 import { observePlayback } from "./lib/playback"
 import { getSessionTiming } from "./lib/session"
 import { createSessionNotice } from "./lib/session-notice"
-import { sessionTransitionPlan } from "./lib/session-transition"
+import {
+  sessionTransitionPlan,
+  type SessionBoundary
+} from "./lib/session-transition"
 import { createStatisticsRecorder } from "./lib/statistics"
 import { getStoredState, subscribeToStoredState } from "./lib/storage/state"
-import { applyVideoFilters, observeVideoChanges } from "./lib/youtube-dom"
+import {
+  applyVideoFilters,
+  observeVideoChanges,
+  pausePlayingVideo
+} from "./lib/youtube-dom"
 import type { StoredState } from "./types/filter"
 
 export const config: PlasmoCSConfig = {
@@ -20,11 +27,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type === SCAN_YOUTUBE_FEED)
     respond(scanYouTubeFeed(document, currentState?.filters))
   if (message?.type === "show-session-transition" && !sender.tab) {
-    const { session, pauseVideo } = currentState
+    const { session } = currentState
     const { phase } = sessionTransitionPlan(currentState, message.boundary)
     respond({
-      shown:
-        !!phase && !!session && sessionNotice?.show(phase, session, pauseVideo)
+      shown: !!phase && !!session && sessionNotice?.show(phase, session)
     })
   }
 })
@@ -33,6 +39,7 @@ let stateChanged = false
 let currentState: StoredState | undefined
 let appliedSignature: string | undefined
 let expiryTimer: ReturnType<typeof setTimeout> | undefined
+let boundary: SessionBoundary | undefined
 let stopVideos: (() => void) | undefined
 let stopPlayback: (() => void) | undefined
 let recordHidden: ReturnType<typeof createStatisticsRecorder> | undefined
@@ -91,6 +98,14 @@ function filteringSignature(state: StoredState): string {
   ])
 }
 
+// Cada pestaña pausa su propio video, esté o no a la vista.
+function pauseAtBoundary(state: StoredState): void {
+  const { next, phase } = sessionTransitionPlan(state, boundary)
+  boundary = next
+  if (state.pauseVideo !== false && (phase === "break" || phase === "finished"))
+    pausePlayingVideo(document)
+}
+
 function receiveState(state: StoredState): void {
   if (!state.privacy || !chrome.runtime?.id) return stopProcessing()
   sessionNotice ??= createSessionNotice(document)
@@ -110,6 +125,7 @@ function receiveState(state: StoredState): void {
   appliedSignature = filteringSignature(state)
   clearTimeout(expiryTimer)
   applyFilters(state)
+  pauseAtBoundary(state)
   const now = Date.now()
   const timing = getSessionTiming(state.session, now)
   if (timing && !timing.finished && !timing.paused) {
@@ -134,6 +150,7 @@ function reportError(error: Error): void {
 function stopProcessing() {
   if (!currentState) return
   currentState = undefined
+  boundary = undefined
   sessionNotice?.clear()
   stopVideos?.()
   stopVideos = undefined
