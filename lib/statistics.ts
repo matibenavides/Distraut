@@ -6,6 +6,10 @@ import type {
 } from "../types/filter"
 import { getSessionTiming } from "./session"
 
+// El tiempo se consolida cada minuto (study-alarm.ts). Un hueco mayor significa
+// que el equipo estuvo suspendido o Chrome cerrado, y el resto no se cuenta.
+const maxStudyGap = 5 * 60000
+
 export function settleStudyTime(
   state: StoredState,
   now = Date.now()
@@ -15,12 +19,13 @@ export function settleStudyTime(
   let cursor = session.accountedThrough ?? session.startedAt
   const until = Math.min(now, session.pausedAt ?? now, session.endsAt)
   if (cursor >= until) return state
+  const counted = Math.min(until, cursor + maxStudyGap)
   const statistics: UsageStatistics = {
     ...state.statistics,
     studyByDay: { ...state.statistics?.studyByDay }
   }
   const cutoff = statisticsCutoff(now)
-  while (cursor < until) {
+  while (cursor < counted) {
     const date = new Date(cursor)
     const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     const midnight = new Date(
@@ -32,7 +37,7 @@ export function settleStudyTime(
       { ...session, pausedAt: undefined },
       cursor
     )!
-    const end = Math.min(until, midnight, timing.nextBoundary)
+    const end = Math.min(counted, midnight, timing.nextBoundary)
     if (!timing.resting && day >= cutoff)
       statistics.studyByDay[day] =
         (statistics.studyByDay[day] ?? 0) + end - cursor

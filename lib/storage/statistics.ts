@@ -6,6 +6,7 @@ import {
 } from "../statistics"
 import {
   decodeState,
+  getStoredState,
   persist,
   STORAGE_KEY,
   storedValue,
@@ -78,6 +79,12 @@ export function recordPlayback(
       }
     }
   }, statisticsId)
+}
+
+export async function recordStudyTime() {
+  const { privacy } = await getStoredState({ omitStatistics: true })
+  if (privacy?.statisticsId)
+    await updateState((state) => state, privacy.statisticsId)
 }
 
 export function maintainStatistics() {
