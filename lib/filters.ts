@@ -21,11 +21,14 @@ export function collectionVisibleForType(
   )
 }
 
+// Quita tildes y diéresis, pero conserva la ñ: «año» no es «ano».
 export function normalizeFilterValue(value: string): string {
   return value
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/(n\u0303)|[\u0300-\u036f]/gi, "$1")
+    .normalize("NFC")
     .toLowerCase()
+    .replace(/\s+/g, " ")
     .trim()
 }
 
