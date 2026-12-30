@@ -142,6 +142,9 @@ export function Welcome({
       <p id="data-notice" className="data-notice">
         {dataNotice}
       </p>
+      <p id="reload-notice">
+        Si ya tienes YouTube abierto, recarga la página después de aceptar.
+      </p>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -150,7 +153,7 @@ export function Welcome({
       <Button
         block
         type="primary"
-        aria-describedby="data-notice"
+        aria-describedby="data-notice reload-notice"
         disabled={busy}
         onClick={() => save(activateDistraut)}>
         Aceptar y empezar
