@@ -53,22 +53,9 @@ export function createSessionNotice(document: Document) {
 
   function show(
     phase: SessionTransition,
-    session: NonNullable<StoredState["session"]>,
-    pauseVideo = true
+    session: NonNullable<StoredState["session"]>
   ) {
     if (document.visibilityState !== "visible") return false
-    if (pauseVideo && (phase === "break" || phase === "finished")) {
-      const players = document.querySelectorAll<HTMLVideoElement>(
-        "ytd-reel-video-renderer[is-active] video, #movie_player video.html5-main-video"
-      )
-      Array.from(players)
-        .find(
-          (video) =>
-            !video.paused && !video.ended && video.getClientRects().length
-        )
-        ?.pause()
-    }
-  
     if (!document.body || document.fullscreenElement?.tagName === "VIDEO")
       return false
     clearTimeout(timeout)

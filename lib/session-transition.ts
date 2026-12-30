@@ -28,6 +28,10 @@ export interface SessionBoundary {
   when: number
 }
 
+// Chrome puede demorar hasta un minuto las alarmas y los temporizadores de una
+// pestaña oculta. Pasado este margen, el aviso ya no corresponde.
+const maxDelay = 90000
+
 export function sessionTransitionPlan(
   state: StoredState,
   pending: SessionBoundary | undefined,
@@ -48,7 +52,7 @@ export function sessionTransitionPlan(
     pending.start === session.startedAt &&
     pending.end === session.endsAt &&
     now >= pending.when &&
-    now - pending.when <= 30000 &&
+    now - pending.when <= maxDelay &&
     getSessionTiming(session, pending.when - 1)?.nextBoundary === pending.when
   return {
     next,

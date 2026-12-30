@@ -91,6 +91,17 @@ export function applyVideoFilters(
   return [...hidden.values()]
 }
 
+export function pausePlayingVideo(document: Document): void {
+  const players = document.querySelectorAll<HTMLVideoElement>(
+    "ytd-reel-video-renderer[is-active] video, #movie_player video.html5-main-video"
+  )
+  Array.from(players)
+    .find(
+      (video) => !video.paused && !video.ended && video.getClientRects().length
+    )
+    ?.pause()
+}
+
 export function observeVideoChanges(
   document: Document,
   onChange: () => void
